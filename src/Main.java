@@ -1,5 +1,8 @@
+import view.TextUI;
+
 public class Main {
     public static void main(String[] args) {
-        System.out.println("hello world!\n");
+        TextUI ui = new TextUI();
+        ui.startGame();
     }
 }
