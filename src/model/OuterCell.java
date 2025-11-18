@@ -14,7 +14,7 @@ public class OuterCell extends Cell {
         return isFilled;
     }
 
-    public void setFilled(boolean filled) {
-        isFilled = filled;
+    public void setFilled() {
+        isFilled = true;
     }
 }
