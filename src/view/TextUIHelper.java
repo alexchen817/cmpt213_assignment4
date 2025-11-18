@@ -9,7 +9,8 @@ public class TextUIHelper {
     public TextUIHelper() {
         scanner = new Scanner(System.in);
     }
-    public String getMove() {
+
+    public String getSum() {
         return scanner.nextLine();
     }
 }
