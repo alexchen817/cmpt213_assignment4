@@ -1,21 +1,22 @@
 package view;
 
-import org.w3c.dom.Text;
+import model.GameBoard;
+import model.GameBoardManager;
 
 import javax.swing.*;
 
 public class TextUI {
     TextUIHelper inputHelper;
+    GameBoardManager manager;
 
     public TextUI() {
         inputHelper = new TextUIHelper();
+        manager = new GameBoardManager();
     }
 
     public void startGame() {
         printWelcome();
-        while (true) {
-            String input = inputHelper.getInput();
-        }
+        printBoard();
     }
 
     private void printWelcome() {
@@ -23,5 +24,13 @@ public class TextUI {
                 "Welcome to Sum-Awesome Game!\n" +
                 "by Alex Chen and Daniel Shi\n" +
                 "------------------------");
+    }
+
+    private void printBoard() {
+        GameBoard board = manager.getBoard();
+
+        for (int i = 0; i < board.getSize(); i++) {
+            System.out.print(board.getCell(i).getValue() + "  ");
+        }
     }
 }
