@@ -36,18 +36,14 @@ public class GameBoardManager {
             }
         }
 
-        // if both cells are already filled then return a randomized, nonfilled cell
-        return getRandomNonFilledCell(matchingCells);
+        // if all cells are already filled then return a randomized, nonfilled cell
+        return getRandomMatchingCell(matchingCells);
     }
 
-    private OuterCell getRandomNonFilledCell(List<OuterCell> matchingCells) {
-        // STUB
-        OuterCell randomCell = new OuterCell(0);
-        return randomCell;
-    }
-
-    public void randomizeCell() {
-
+    private OuterCell getRandomMatchingCell(List<OuterCell> matchingCells) {
+        Random rand = gameBoard.getRandomGenerator();
+        int randNum = rand.nextInt(matchingCells.size());
+        return matchingCells.get(randNum);
     }
 
     public void addToFill(OuterCell cell) {
