@@ -1,9 +1,6 @@
 package view;
 
-import model.Cell;
-import model.GameBoard;
-import model.GameBoardManager;
-import model.InnerCell;
+import model.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,41 +16,30 @@ public class TextUI {
 
     public void startGame() {
         printWelcome();
-        printBoard();
-        userTurn();
+        while (true) {
+            printBoard();
+            userTurn();
+        }
     }
 
     private void userTurn() {
         int sum = getSum();
-        if (validateSum(sum)) {
-            // successful
-            // get all occurrences of matching cells
-            // check if they are full
-
-            // add matching cell to fill strength
-            // replace middle cell with number in the matching cell
-            // number in matching cell is replaced with random number in allowed range
-
-        } else {
+        // get all occurrences of matching cells
+        List<OuterCell> matchingCells = manager.getAllMatchingCells(sum);
+        if (matchingCells.isEmpty()) {
             // not a successful move
             // opponent attacks player character
+        } else {
+            // successful
+            // get a non-filled cell
+            OuterCell cell = manager.getNonFilledCell(matchingCells);
+            // add matching cell to fill strength
+            manager.addToFill(cell);
+            // replace middle cell with number in the matching cell
+            manager.replaceInnerCell(cell);
+            //  replace matching cell with another random number
+            manager.replaceMatchingCell(cell);
         }
-
-        // when user has added all cells around outside the board to fill, attack opponents
-
-        // when all characters on opponents team are defeated player wins random equipment
-    }
-
-    private boolean validateSum(int sum) {
-        GameBoard board = manager.getBoard();
-        Cell innerCell = board.getInnerCell();
-        for (int i = 0; i < board.getOuterCellSize(); i++) {
-            int intermediateSum = board.getOuterCell(i).getValue() + innerCell.getValue();
-            if (intermediateSum == sum) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private int getSum() {
@@ -79,7 +65,13 @@ public class TextUI {
             if (i % 3 == 0) {
                 System.out.println();
             }
-            System.out.printf("%-10d", currCell.getValue());
+            if (currCell.isFilled()) {
+                String value =  "_" + currCell.getValue() + "_";
+                System.out.printf("%-10s", value);
+            } else {
+                System.out.printf("%-10d", currCell.getValue());
+            }
         }
+        System.out.println();
     }
 }
