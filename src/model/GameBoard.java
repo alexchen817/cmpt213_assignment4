@@ -6,7 +6,7 @@ import java.util.Random;
 
 public class GameBoard {
     private InnerCell innerCell;
-    private List<Cell> outerCells;
+    private List<OuterCell> outerCells;
     Random rand = new Random();
     private final int MAX_INT = 15;
     private final int MIN_INT = 0;
@@ -29,11 +29,11 @@ public class GameBoard {
         }
     }
 
-    public Cell getOuterCell(int idx) {
+    public OuterCell getOuterCell(int idx) {
         return outerCells.get(idx);
     }
 
-    public int getOuterCellSize() {
+    public int getOuterCellsSize() {
         return this.outerCells.size();
     }
 
@@ -41,7 +41,11 @@ public class GameBoard {
         return this.innerCell;
     }
 
-    public List<Cell> getOuterCellList() {
+    public List<OuterCell> getOuterCellList() {
         return this.outerCells;
+    }
+
+    public Random getRandomGenerator() {
+        return this.rand;
     }
 }

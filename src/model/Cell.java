@@ -14,4 +14,8 @@ public class Cell {
     public int getValue() {
         return this.value;
     }
+
+    public boolean isFilled() {
+        return false;
+    }
 }

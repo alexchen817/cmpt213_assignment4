@@ -1,6 +1,9 @@
 package model;
 
 import javax.swing.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 
 public class GameBoardManager {
     // NOTE: notify observers when events happen
@@ -24,5 +27,56 @@ public class GameBoardManager {
 
     public void addStrength(int strength) {
         this.strength += strength;
+    }
+
+    public OuterCell getNonFilledCell(List<OuterCell> matchingCells) {
+        for (OuterCell currentCell : matchingCells) {
+            if (!currentCell.isFilled()) {
+                return currentCell;
+            }
+        }
+
+        // if both cells are already filled then return a randomized, nonfilled cell
+        return getRandomNonFilledCell(matchingCells);
+    }
+
+    private OuterCell getRandomNonFilledCell(List<OuterCell> matchingCells) {
+        // STUB
+        OuterCell randomCell = new OuterCell(0);
+        return randomCell;
+    }
+
+    public void randomizeCell() {
+
+    }
+
+    public void addToFill(OuterCell cell) {
+        cell.setFilled();
+        strength += cell.getValue();
+    }
+
+    public void replaceInnerCell(OuterCell cell) {
+        InnerCell innerCell = gameBoard.getInnerCell();
+        // replace
+        innerCell.setValue(cell.getValue());
+    }
+
+    public List<OuterCell> getAllMatchingCells(int sum) {
+        List<OuterCell> matchingCells = new ArrayList<>();
+        InnerCell innerCell = gameBoard.getInnerCell();
+        for (int i = 0; i < gameBoard.getOuterCellsSize(); i++) {
+            int value = gameBoard.getOuterCell(i).getValue();
+            int intermediateSum = value + innerCell.getValue();
+            if (intermediateSum == sum) {
+                matchingCells.add(gameBoard.getOuterCell(i));
+            }
+        }
+        return matchingCells;
+    }
+
+    public void replaceMatchingCell(OuterCell cell) {
+        Random rand = gameBoard.getRandomGenerator();
+        int randNum = rand.nextInt(16);
+        cell.setValue(randNum);
     }
 }
