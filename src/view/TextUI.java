@@ -19,7 +19,20 @@ public class TextUI {
         while (true) {
             printBoard();
             userTurn();
+            if (allCellsFilled()) {
+                // get the last filled idx
+            }
         }
+    }
+
+    private boolean allCellsFilled() {
+        GameBoard gameBoard = manager.getBoard();
+        for (OuterCell outerCell : gameBoard.getOuterCellList()) {
+            if (!outerCell.isFilled()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private void userTurn() {

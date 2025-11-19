@@ -12,6 +12,7 @@ public class GameBoardManager {
     private int strength;
     private List<Opponent> opponents;
     private UserCharacter userCharacter;
+    private int lastChangedCellIdx;
 
     public GameBoardManager() {
         gameBoard = new GameBoard();
@@ -22,6 +23,8 @@ public class GameBoardManager {
             opponents.add(new Opponent());
         }
         userCharacter = new UserCharacter();
+        // no cell changed when starting game
+        this.lastChangedCellIdx = -1;
     }
 
     public GameBoard getBoard() {
@@ -89,5 +92,12 @@ public class GameBoardManager {
 
     public UserCharacter getUserCharacter() {
         return this.userCharacter;
+    }
+    public int getLastChangedCellIndex() {
+        return lastChangedCellIdx;
+    }
+
+    public int getCellIdx(OuterCell cell) {
+
     }
 }
