@@ -1,6 +1,5 @@
 package model;
 
-import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -11,10 +10,18 @@ public class GameBoardManager {
 
     private GameBoard gameBoard;
     private int strength;
+    private List<Opponent> opponents;
+    private UserCharacter userCharacter;
 
     public GameBoardManager() {
         gameBoard = new GameBoard();
         this.strength = 0;
+        opponents = new ArrayList<>();
+        // init opponents
+        for (int i = 0; i < 3; i++) {
+            opponents.add(new Opponent());
+        }
+        userCharacter = new UserCharacter();
     }
 
     public GameBoard getBoard() {
@@ -29,7 +36,7 @@ public class GameBoardManager {
         this.strength += strength;
     }
 
-    public OuterCell getNonFilledCell(List<OuterCell> matchingCells) {
+    public OuterCell getNonFilledMatchingCell(List<OuterCell> matchingCells) {
         for (OuterCell currentCell : matchingCells) {
             if (!currentCell.isFilled()) {
                 return currentCell;
@@ -74,5 +81,13 @@ public class GameBoardManager {
         Random rand = gameBoard.getRandomGenerator();
         int randNum = rand.nextInt(16);
         cell.setValue(randNum);
+    }
+
+    public List<Opponent> getOpponents() {
+        return this.opponents;
+    }
+
+    public UserCharacter getUserCharacter() {
+        return this.userCharacter;
     }
 }

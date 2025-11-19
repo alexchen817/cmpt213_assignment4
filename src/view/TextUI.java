@@ -32,7 +32,7 @@ public class TextUI {
         } else {
             // successful
             // get a non-filled cell
-            OuterCell cell = manager.getNonFilledCell(matchingCells);
+            OuterCell cell = manager.getNonFilledMatchingCell(matchingCells);
             // add matching cell to fill strength
             manager.addToFill(cell);
             // replace middle cell with number in the matching cell
@@ -60,6 +60,7 @@ public class TextUI {
         InnerCell innerCell = board.getInnerCell();
         List<Cell> allCells = new ArrayList<>(board.getOuterCellList());
         allCells.add(4, innerCell);
+        printOpponentsHealth();
         for (int i = 0; i < allCells.size(); i++) {
             Cell currCell = allCells.get(i);
             if (i % 3 == 0) {
@@ -73,5 +74,20 @@ public class TextUI {
             }
         }
         System.out.println();
+        printUserHealth();
+        System.out.println();
+    }
+
+    private void printUserHealth() {
+        UserCharacter userCharacter = manager.getUserCharacter();
+        System.out.println("Player Health: [" + userCharacter.getHealth() + "]");
+    }
+
+    private void printOpponentsHealth() {
+        List<Opponent> opponents = manager.getOpponents();
+        for (Opponent opponent : opponents) {
+            String health = "[" + opponent.getHealth() + "]";
+            System.out.printf("%-10s", health);
+        }
     }
 }
