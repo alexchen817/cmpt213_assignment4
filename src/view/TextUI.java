@@ -18,7 +18,7 @@ public class TextUI {
         printWelcome();
         while (true) {
             printBoard();
-            userTurn();
+            processTurn();
             if (allCellsFilled()) {
                 System.out.println("Fill complete!");
                 damageOpponent();
@@ -48,8 +48,28 @@ public class TextUI {
         return true;
     }
 
-    private void userTurn() {
-        int sum = getSum();
+    private void processTurn() {
+        String sum = getInput();
+        if (sum.equals("gear")) {
+
+        } else if (sum.startsWith("cheat")) {
+
+        } else if (sum.startsWith("rings")) {
+
+        } else if (sum.startsWith("max")) {
+
+        } else if (sum.startsWith("stats")) {
+
+        } else if (sum.startsWith("new")) {
+
+        } else {
+            // input is a number
+            validateUserSum(Integer.parseInt(sum));
+        }
+
+    }
+
+    private void validateUserSum(int sum) {
         // get all occurrences of matching cells
         List<OuterCell> matchingCells = manager.getAllMatchingCells(sum);
         if (matchingCells.isEmpty()) {
@@ -68,10 +88,9 @@ public class TextUI {
         }
     }
 
-    private int getSum() {
+    private String getInput() {
         System.out.print("Enter a sum: ");
-        String move = UIhelper.getSum();
-        return Integer.parseInt(move);
+        return UIhelper.getInput();
     }
 
     private void printWelcome() {

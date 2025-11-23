@@ -10,7 +10,7 @@ public class TextUIHelper {
         scanner = new Scanner(System.in);
     }
 
-    public String getSum() {
+    public String getInput() {
         return scanner.nextLine();
     }
 }
