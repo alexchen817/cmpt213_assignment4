@@ -20,9 +20,22 @@ public class TextUI {
             printBoard();
             userTurn();
             if (allCellsFilled()) {
-                // get the last filled idx
+                System.out.println("Fill complete!");
+                damageOpponent();
+                clearBoard();
             }
+            // spacing
+            System.out.println();
         }
+    }
+
+    private void clearBoard() {
+        manager.clearFill();
+    }
+
+    private void damageOpponent() {
+        int idx = manager.getLastChangedCellIndex();
+        manager.damageOpponent(idx);
     }
 
     private boolean allCellsFilled() {

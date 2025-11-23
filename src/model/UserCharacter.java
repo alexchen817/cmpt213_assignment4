@@ -1,16 +1,12 @@
 package model;
 
 
-public class UserCharacter {
-    private int health;
+public class UserCharacter extends GameCharacter {
+    // health is inherited from GameCharacter
     Weapon weapon;
 
-    public UserCharacter() {
-        health = 1000;
+    public UserCharacter(int health) {
+        super(health);
         weapon = new NullWeapon();
-    }
-
-    public int getHealth() {
-        return this.health;
     }
 }
