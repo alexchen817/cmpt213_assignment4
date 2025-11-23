@@ -1,5 +1,7 @@
 package model;
 
 public interface Weapon {
-    public void doDamageEffect();
+    String getName();
+
+    int[] apply(int baseDamage, GameBoard board);
 }
