@@ -46,6 +46,7 @@ public class GameBoardManager {
         for (OuterCell cell : getBoard().getOuterCellList()) {
             cell.resetFilled();
         }
+        this.strength = 0;
         gameBoard.resetFillStats();
     }
 
