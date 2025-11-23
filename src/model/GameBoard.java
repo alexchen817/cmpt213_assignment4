@@ -9,10 +9,14 @@ public class GameBoard {
     private List<OuterCell> outerCells;
     Random rand = new Random();
     private final int MAX_INT = 15;
-    private final int DAMAGE = 50;
+    private final int DAMAGE = 50; 
 
+    //for lightning wand and sparkle dagger weapons
     private long fillStartTime;
+    //for fire staff, frost bow, stone hammer, and diamond sword
     private List<Integer> fillHistory;
+    
+    //needed for all weapons
     private int lastFilledCellIndex;
     private List<Opponent> opponents;
 
