@@ -9,7 +9,7 @@ public class GameBoard {
     private List<OuterCell> outerCells;
     Random rand = new Random();
     private final int MAX_INT = 15;
-    private final int MIN_INT = 0;
+    private final int DAMAGE = 50;
 
     public GameBoard() {
         initializeCells();
@@ -17,7 +17,7 @@ public class GameBoard {
 
     private void initializeCells() {
         // init inner cell random
-        int randNum = rand.nextInt(16);
+        int randNum = rand.nextInt(MAX_INT + 1);
         innerCell = new InnerCell(randNum);
         // init outer cell
         outerCells = new ArrayList<>();
@@ -47,5 +47,9 @@ public class GameBoard {
 
     public Random getRandomGenerator() {
         return this.rand;
+    }
+
+    public int getDAMAGE() {
+        return DAMAGE;
     }
 }

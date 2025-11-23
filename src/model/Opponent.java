@@ -1,13 +1,7 @@
 package model;
 
-public class Opponent {
-    private int health;
-
-    public Opponent() {
-        this.health = 500;
-    }
-
-    public int getHealth() {
-        return this.health;
+public class Opponent extends GameCharacter {
+    public Opponent(int health) {
+        super(health);
     }
 }

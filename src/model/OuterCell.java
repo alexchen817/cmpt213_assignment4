@@ -16,6 +16,10 @@ public class OuterCell extends Cell {
     }
 
     public void setFilled() {
-        isFilled = true;
+        this.isFilled = true;
+    }
+
+    public void resetFilled() {
+        this.isFilled = false;
     }
 }
