@@ -37,10 +37,6 @@ public class GameBoardManager {
         return strength;
     }
 
-    public void addStrength(int strength) {
-        this.strength += strength;
-    }
-
     public OuterCell getNonFilledMatchingCell(List<OuterCell> matchingCells) {
         for (int i = 0; i < matchingCells.size(); i++) {
             OuterCell currentCell = matchingCells.get(i);
@@ -119,6 +115,7 @@ public class GameBoardManager {
         for (OuterCell cell : getBoard().getOuterCellList()) {
             cell.resetFilled();
         }
+        this.strength = 0;
     }
 
     public void damageOpponent(int idx) {
@@ -132,6 +129,6 @@ public class GameBoardManager {
     }
 
     private void decrementHealth(Opponent opponent) {
-        opponent.decrementHealth(gameBoard.getDAMAGE());
+        opponent.decrementHealth(this.strength);
     }
 }

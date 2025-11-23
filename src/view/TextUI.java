@@ -20,7 +20,7 @@ public class TextUI {
             printBoard();
             processTurn();
             if (allCellsFilled()) {
-                System.out.println("Fill complete!");
+                System.out.println("Fill complete! Strength is " + manager.getStrength());
                 damageOpponent();
                 clearBoard();
             }
@@ -80,7 +80,7 @@ public class TextUI {
         List<OuterCell> matchingCells = manager.getAllMatchingCells(sum);
         if (matchingCells.isEmpty()) {
             // not a successful move
-            // opponent attacks player character
+            // opponent attacks player character every 3-5 turns
         } else {
             // successful
             // get a non-filled cell
@@ -111,6 +111,7 @@ public class TextUI {
         InnerCell innerCell = board.getInnerCell();
         List<Cell> allCells = new ArrayList<>(board.getOuterCellList());
         allCells.add(4, innerCell);
+        System.out.println("===============================");
         printOpponentsHealth();
         for (int i = 0; i < allCells.size(); i++) {
             Cell currCell = allCells.get(i);
@@ -126,7 +127,12 @@ public class TextUI {
         }
         System.out.println();
         printUserHealth();
+        printFillStrength();
         System.out.println();
+    }
+
+    private void printFillStrength() {
+        System.out.println("Fill Strength: " + manager.getStrength());
     }
 
     private void printUserHealth() {
