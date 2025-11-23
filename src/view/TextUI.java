@@ -128,7 +128,12 @@ public class TextUI {
         }
         System.out.println();
         printUserHealth();
+        printFillStrength();
         System.out.println();
+    }
+
+    private void printFillStrength() {
+        System.out.println("Fill Strength: " + manager.getStrength());
     }
 
     private void printUserHealth() {
