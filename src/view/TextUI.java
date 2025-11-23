@@ -63,8 +63,14 @@ public class TextUI {
         } else if (sum.startsWith("new")) {
 
         } else {
-            // input is a number
-            validateUserSum(Integer.parseInt(sum));
+            // Attempt to parse as a number
+            try {
+                int number = Integer.parseInt(sum);
+                validateUserSum(number);
+            } catch (NumberFormatException e) {
+                // Input is invalid
+                System.out.println("Invalid input. Please enter a valid command or number.");
+            }
         }
 
     }
