@@ -23,6 +23,7 @@ public class GameBoardManager {
         for (int i = 0; i < 3; i++) {
             opponents.add(new Opponent(opponentHealth));
         }
+        gameBoard.setOpponents(opponents);
         int userHealth = 1000;
         userCharacter = new UserCharacter(userHealth);
         // no cell changed when starting game
@@ -64,8 +65,13 @@ public class GameBoardManager {
     }
 
     public void addToFill(OuterCell cell) {
+        if (gameBoard.getFillHistory().isEmpty()) {
+            gameBoard.startFill();
+        }
         cell.setFilled();
         strength += cell.getValue();
+        gameBoard.addToFillHistory(cell.getValue());
+        gameBoard.setLastFilledCellIndex(getCellIdx(cell));
     }
 
     public void replaceInnerCell(OuterCell cell) {
@@ -119,6 +125,7 @@ public class GameBoardManager {
         for (OuterCell cell : getBoard().getOuterCellList()) {
             cell.resetFilled();
         }
+        gameBoard.resetFillStats();
     }
 
     public void damageOpponent(int idx) {

@@ -1,18 +1,18 @@
 package model;
 
 public class NullWeapon implements Weapon {
-    private final String name;
-
-    public NullWeapon() {
-        name = "No Weapon";
-    }
-
+    @Override
     public String getName() {
-        return name;
+        return "No Weapon";
     }
 
     @Override
-    public void doDamageEffect() {
-        // do nothing because null
+    public int[] apply(int baseDamage, GameBoard board) {
+        int[] dmg = new int[3];
+        int primary = board.getPrimaryTargetIndex();
+        if (primary >= 0 && primary < 3) {
+            dmg[primary] = baseDamage;
+        }
+        return dmg;
     }
 }
