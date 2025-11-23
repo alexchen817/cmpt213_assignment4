@@ -12,7 +12,7 @@ public class GameBoardManager {
     private int strength;
     private List<Opponent> opponents;
     private UserCharacter userCharacter;
-    private int lastChangedCellIdx;
+    private int lastFilledCellIndex;
 
     public GameBoardManager() {
         gameBoard = new GameBoard();
@@ -23,11 +23,10 @@ public class GameBoardManager {
         for (int i = 0; i < 3; i++) {
             opponents.add(new Opponent(opponentHealth));
         }
-        gameBoard.setOpponents(opponents);
         int userHealth = 1000;
         userCharacter = new UserCharacter(userHealth);
         // no cell changed when starting game
-        this.lastChangedCellIdx = -1;
+        this.lastFilledCellIndex = -1;
     }
 
     public GameBoard getBoard() {
@@ -42,7 +41,7 @@ public class GameBoardManager {
         for (int i = 0; i < matchingCells.size(); i++) {
             OuterCell currentCell = matchingCells.get(i);
             if (!currentCell.isFilled()) {
-                lastChangedCellIdx = getCellIdx(currentCell);
+                lastFilledCellIndex = getCellIdx(currentCell);
                 return currentCell;
             }
         }
@@ -56,7 +55,7 @@ public class GameBoardManager {
         int randNum = rand.nextInt(matchingCells.size());
         OuterCell randomMatchingCell = matchingCells.get(randNum);
         // update the last changed cell idx
-        lastChangedCellIdx = getCellIdx(randomMatchingCell);
+        lastFilledCellIndex = getCellIdx(randomMatchingCell);
         return randomMatchingCell;
     }
 
@@ -103,8 +102,8 @@ public class GameBoardManager {
         return this.userCharacter;
     }
 
-    public int getLastChangedCellIndex() {
-        return this.lastChangedCellIdx;
+    public int getLastFilledCellIndex() {
+        return this.lastFilledCellIndex;
     }
 
     public int getCellIdx(OuterCell cell) {
@@ -133,6 +132,17 @@ public class GameBoardManager {
             case 1, 6 -> decrementHealth(opponents.get(1));
             case 2, 4, 7 -> decrementHealth(opponents.getLast());
         }
+    }
+
+    public int getPrimaryTargetIndex() {
+        if (lastFilledCellIndex == -1) return -1;
+
+        return switch (lastFilledCellIndex) {
+            case 0, 3, 5 -> 0;
+            case 1, 6 -> 1;
+            case 2, 4, 7 -> 2;
+            default -> -1;
+        };
     }
 
     private void decrementHealth(Opponent opponent) {

@@ -9,9 +9,10 @@ public class DiamondSword implements Weapon {
     }
 
     @Override
-    public int[] apply(int baseDamage, GameBoard board) {
+    public int[] apply(int baseDamage, GameBoardManager manager) {
+        GameBoard board = manager.getBoard();
         int[] dmg = new int[3];
-        int primary = board.getPrimaryTargetIndex();
+        int primary = manager.getPrimaryTargetIndex();
 
         
         List<Integer> history = board.getFillHistory();

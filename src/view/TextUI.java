@@ -34,7 +34,7 @@ public class TextUI {
     }
 
     private void damageOpponent() {
-        int idx = manager.getLastChangedCellIndex();
+        int idx = manager.getLastFilledCellIndex();
         manager.damageOpponent(idx);
     }
 

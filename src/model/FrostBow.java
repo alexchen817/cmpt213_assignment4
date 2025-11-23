@@ -9,7 +9,8 @@ public class FrostBow implements Weapon {
     }
 
     @Override
-    public int[] apply(int baseDamage, GameBoard board) {
+    public int[] apply(int baseDamage, GameBoardManager manager) {
+        GameBoard board = manager.getBoard();
         int[] dmg = new int[3];
         
         List<Integer> history = board.getFillHistory();
@@ -29,7 +30,7 @@ public class FrostBow implements Weapon {
             dmg[1] = baseDamage;
             dmg[2] = baseDamage;
         } else { //normal atk
-            int primary = board.getPrimaryTargetIndex();
+            int primary = manager.getPrimaryTargetIndex();
             if (primary >= 0 && primary < 3) {
                 dmg[primary] = baseDamage;
             }

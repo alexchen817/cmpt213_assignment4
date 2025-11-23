@@ -11,14 +11,15 @@ public class LightningWand implements Weapon {
     }
 
     @Override
-    public int[] apply(int baseDamage, GameBoard board) {
+    public int[] apply(int baseDamage, GameBoardManager manager) {
+        GameBoard board = manager.getBoard();
         int[] dmg = new int[3];
-        int primary = board.getPrimaryTargetIndex();
+        int primary = manager.getPrimaryTargetIndex();
         if (primary >= 0 && primary < 3) {
             dmg[primary] = baseDamage;
         }
         if (board.getFillDuration() < 10000) {
-            List<Opponent> opponents = board.getOpponents();
+            List<Opponent> opponents = manager.getOpponents();
             List<Integer> aliveIndices = new ArrayList<>();
             for (int i = 0; i < opponents.size(); i++) {
                 if (opponents.get(i).getHealth() > 0) {
