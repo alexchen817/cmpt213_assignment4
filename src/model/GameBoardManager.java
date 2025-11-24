@@ -188,5 +188,20 @@ public class GameBoardManager {
     }
 
     public void EquipRingsCheat(int ring1, int ring2, int ring3) {
+        UserCharacter userCharacter1 = getUserCharacter();
+        // index where rings start
+        int offset = 5;
+        // first clear the rings
+        userCharacter.clearRings();
+        // only add if nonzero
+        if (ring1 != 0) {
+            userCharacter.addEquipment(EquipmentHelper.getEquipment(ring1 + offset));
+        }
+        if (ring2 != 0) {
+            userCharacter.addEquipment(EquipmentHelper.getEquipment(ring2 + offset));
+        }
+        if (ring3 != 0) {
+            userCharacter.addEquipment(EquipmentHelper.getEquipment(ring2 + offset));
+        }
     }
 }
