@@ -6,14 +6,16 @@ import model.equipment.weapons.Equipment;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class TextUI {
-    GameBoardManager manager;
-    TextUIHelper UIhelper;
-
-    public TextUI() {
-        manager = new GameBoardManager();
+    private GameBoardManager manager;
+    private TextUIHelper UIhelper;
+    private Stats stats;
+    public TextUI(GameBoardManager manager, Stats stats) {
+        this.manager = manager;
         UIhelper = new TextUIHelper();
+        this.stats = stats;
     }
 
     public void startGame() {
@@ -22,7 +24,7 @@ public class TextUI {
             printBoard();
             processTurn();
             if (allCellsFilled()) {
-                System.out.println("Fill complete!");
+                System.out.println("Fill complete! Strength is " + manager.getStrength() + ".");
                 damageOpponent();
                 clearBoard();
             }
@@ -142,11 +144,28 @@ public class TextUI {
             return true;
         }
         if (input.equalsIgnoreCase("stats")) {
-//            printStats();
+            printStats();
             return true;
         }
         // input is not a command
         return false;
+    }
+
+    private void printStats() {
+        System.out.println("Equipment Activations:");
+        for (Map.Entry<String, Integer> entry : stats.getEquipmentActivations().entrySet()) {
+            System.out.printf("%-20s %d%n", entry.getKey(), entry.getValue());
+        }
+
+        System.out.println("\nMatches:");
+        System.out.printf("Won  %d\n", stats.getMatchesWon());
+        System.out.printf("Lost %d\n", stats.getMatchesLost());
+
+        System.out.println("\nTotal Damage:");
+        System.out.printf("Done     %d\n", stats.getTotalDamageDone());
+        System.out.printf("Received %d\n", stats.getTotalDamageReceived());
+
+        System.out.printf("Fills Completed %d\n", stats.getFillsCompleted());
     }
 
     private void printGear() {

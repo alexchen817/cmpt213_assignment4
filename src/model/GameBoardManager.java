@@ -16,6 +16,7 @@ public class GameBoardManager {
     private UserCharacter userCharacter;
     private List<GameObserver> observers;
     private final int USER_HEALTH = 1000;
+    private Stats stats;
 
     public GameBoardManager() {
         gameBoard = new GameBoard();
@@ -23,6 +24,8 @@ public class GameBoardManager {
         int userHealth = 1000;
         userCharacter = new UserCharacter(userHealth);
         this.observers = new ArrayList<>();
+        stats = new Stats();
+        addObserver(stats);
     }
 
     public void addObserver(GameObserver observer) {
@@ -63,7 +66,7 @@ public class GameBoardManager {
         for (GameObserver observer : observers) {
             observer.onFillCompleted();
         }
-        userCharacter = new UserCharacter(USER_HEALTH);
+        userCharacter.setHealth(USER_HEALTH);
     }
 
     public GameBoard getBoard() {
@@ -140,7 +143,7 @@ public class GameBoardManager {
 
     public boolean allOpponentsDead() {
         for (Opponent opponent : getOpponents()) {
-            if (opponent.getHealth() >= 0) {
+            if (opponent.getHealth() > 0) {
                 return false;
             }
         }
@@ -174,5 +177,9 @@ public class GameBoardManager {
             }
         }
         return ringInvetoryIsFull;
+    }
+
+    public Stats getStats() {
+        return this.stats;
     }
 }
