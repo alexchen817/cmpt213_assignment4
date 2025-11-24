@@ -6,7 +6,7 @@ import model.equipment.weapons.*;
 import java.util.List;
 import java.util.Random;
 
-public class EquipmentRandomizer {
+public class EquipmentHelper {
     private static final Random randomizer = new Random();
     private final static List<Equipment> EQUIPMENT_LIST = List.of(
         new LightningWand(),
@@ -25,5 +25,9 @@ public class EquipmentRandomizer {
 
     public static Equipment getRandomEquipment() {
         return EQUIPMENT_LIST.get(randomizer.nextInt(EQUIPMENT_LIST.size()));
+    }
+
+    public static Equipment getEquipment(int idx) {
+        return EQUIPMENT_LIST.get(idx);
     }
 }
