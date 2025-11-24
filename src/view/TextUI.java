@@ -188,182 +188,34 @@ public class TextUI {
     }
 
     private void processTurn() {
-        while (true) {
-            String input = getInput();
+        String sum = getInput();
+        if (sum.equals("gear")) {
 
-            if (handleCommand(input)) {
-                // commands do not count as turn
-                return;
+        } else if (sum.startsWith("cheat")) {
+            GameBoard board = manager.getBoard();
+            for (OuterCell cell : board.getOuterCellList()) {
+                if (!cell.isFilled()) {
+                    manager.addToFill(cell);
+                    board.replaceInnerCell(cell);
+                }
             }
+        } else if (sum.startsWith("rings")) {
 
-            // try and parse a number
+        } else if (sum.startsWith("max")) {
+
+        } else if (sum.startsWith("stats")) {
+
+        } else if (sum.startsWith("new")) {
+
+        } else {
+            // Attempt to parse as a number
             try {
-                int number = Integer.parseInt(input);
+                int number = Integer.parseInt(sum);
                 validateUserSum(number);
-                // exit this loop
-                return;
             } catch (NumberFormatException e) {
-                System.out.println("Invalid input. Please enter a command or a number");
+                // Input is invalid
+                System.out.println("Invalid input. Please enter a valid command or number.");
             }
-        }
-    }
-
-    private boolean handleCommand(String input) {
-        if (input.equalsIgnoreCase("gear")) {
-            printGear();
-            return true;
-        }
-        if (input.startsWith("cheat")) {
-            processCheat(input);
-            return true;
-        }
-        if (input.equalsIgnoreCase("new")) {
-            startNewGame();
-            return true;
-        }
-        if (input.equalsIgnoreCase("stats")) {
-            printStats();
-            return true;
-        }
-        // input is not a command
-        return false;
-    }
-
-    private void processCheat(String input) {
-        String[] partsOfString = input.split("\\s");
-        if (partsOfString.length < 2) {
-            System.out.println("Invalid Cheat command");
-            return;
-        }
-
-        String subCheatCommand = partsOfString[1];
-        
-        switch (subCheatCommand) {
-            case "lowhealth" -> cheatLowHealth();
-            case "highhealth" -> cheatHighHealth();
-            case "weapon" -> cheatWeapon(partsOfString);
-            case "rings" -> cheatRings(partsOfString);
-            case "max" -> cheatMax(partsOfString);
-            default -> System.out.println("Unknown cheat command.");
-        }
-    }
-
-    private void cheatMax(String[] partsOfString) {
-        if (partsOfString.length < 3) {
-            System.out.println("Need to specify max value");
-            return;
-        }
-        try {
-            int maxValue = Integer.parseInt(partsOfString[2]);
-            setMaxBoardValue(maxValue);
-            System.out.println("set new board max to " + maxValue);
-        } catch (NumberFormatException e) {
-            System.out.println("Invalid max value");
-        }
-    }
-
-    private void setMaxBoardValue(int maxValue) {
-        manager.getBoard().setMaxBoardValue(maxValue);
-    }
-
-    private void cheatRings(String[] partsOfString) {
-        if (partsOfString.length != 5) {
-            System.out.println("Need to specify 3 rings");
-            return;
-        }
-        List<Integer> ringIndecies = new ArrayList<>();
-        ringIndecies.add(Integer.parseInt(partsOfString[2]));
-        ringIndecies.add(Integer.parseInt(partsOfString[3]));
-        ringIndecies.add(Integer.parseInt(partsOfString[4]));
-        boolean invalid = false;
-        for (int ringIdx : ringIndecies) {
-            if (ringIdx < 0 || ringIdx > 6) {
-                invalid = true;
-                break;
-            }
-        }
-        if (invalid) {
-            System.out.println("invalid ring indecies (0-6)");
-        } else {
-            // equip!
-            equipRingsCheat(ringIndecies.get(0), ringIndecies.get(1), ringIndecies.get(2));
-        }
-    }
-
-    private void equipRingsCheat(int ring1, int ring2, int ring3) {
-        manager.EquipRingsCheat(ring1, ring2, ring3);
-    }
-
-    private void cheatWeapon(String[] partsOfString) {
-        if (partsOfString.length < 3) {
-            System.out.println("Specify a weapon number.");
-            return;
-        }
-        try {
-            int weaponNum = Integer.parseInt(partsOfString[2]);
-            equipWeaponCheat(weaponNum);
-        } catch (NumberFormatException e) {
-            System.out.println("Invalid weapon number (0-6");
-        }
-    }
-
-    private void equipWeaponCheat(int weaponNum) {
-        if (weaponNum == 0) {
-            System.out.println("Removing weapon.");
-            manager.getUserCharacter().removeWeapon();
-            return;
-        }
-        if (weaponNum < 1 || weaponNum > 6) {
-            System.out.println("Invalid weapon index, aborting cheat command");
-            return;
-        }
-        manager.EquipWeaponCheat(weaponNum);
-    }
-
-    private void cheatHighHealth() {
-        System.out.println("Setting high opponent health");
-        manager.cheatHighHealth();
-    }
-
-    private void cheatLowHealth() {
-        System.out.println("Setting low opponent health");
-        manager.cheatLowHealth();
-    }
-
-
-    private void startNewGame() {
-        resetBoard(false);
-    }
-
-    private void printStats() {
-        Stats stats = manager.getStats();
-        System.out.println("Equipment Activations:");
-        for (Map.Entry<String, Integer> entry : stats.getEquipmentActivations().entrySet()) {
-            System.out.printf("%-20s %d%n", entry.getKey(), entry.getValue());
-        }
-
-        System.out.println("\nMatches:");
-        System.out.printf("Won  %d\n", stats.getMatchesWon());
-        System.out.printf("Lost %d\n", stats.getMatchesLost());
-
-        System.out.println("\nTotal Damage:");
-        System.out.printf("Done     %d\n", stats.getTotalDamageDone());
-        System.out.printf("Received %d\n", stats.getTotalDamageReceived());
-
-        System.out.printf("Fills Completed %d\n", stats.getFillsCompleted());
-    }
-
-    private void printGear() {
-        UserCharacter userCharacter = manager.getUserCharacter();
-        System.out.println("Weapon Equipped: " + userCharacter.getWeapon().getName());
-        int ringNum = 1;
-        if (!userCharacter.getRingsList().isEmpty()) {
-            for (Ring r : userCharacter.getRingsList()) {
-                System.out.println("ring " + ringNum + ": " + r.getName());
-                ringNum++;
-            }
-        } else {
-            System.out.println("No Rings Equipped!");
         }
 
     }
