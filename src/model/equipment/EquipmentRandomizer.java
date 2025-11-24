@@ -22,7 +22,7 @@ public class EquipmentRandomizer {
         new TheTwoRing()
     );
 
-    public static Equipment getRandomWeapon() {
+    public static Equipment getRandomEquipment() {
         return EQUIPMENT_LIST.get(randomizer.nextInt(EQUIPMENT_LIST.size()));
     }
 }
