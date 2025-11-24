@@ -10,7 +10,7 @@ public class GameBoard {
     Random rand = new Random();
     private final int MAX_INT = 15;
     private final int DAMAGE = 50; 
-
+    private final int OPPONENT_HEALTH = 5;
     //for lightning wand and sparkle dagger weapons
     private long fillStartTime;
     //for fire staff, frost bow, stone hammer, and diamond sword
@@ -32,9 +32,8 @@ public class GameBoard {
     private void initializeOpponents() {
         opponents = new ArrayList<>();
         // init opponents
-        int opponentHealth = 500;
         for (int i = 0; i < 3; i++) {
-            opponents.add(new Opponent(opponentHealth));
+            opponents.add(new Opponent(OPPONENT_HEALTH));
         }
     }
 
@@ -174,5 +173,11 @@ public class GameBoard {
 
     public List<Opponent> getOpponents() {
         return this.opponents;
+    }
+
+    public void resetOpponentHealth() {
+        for (Opponent opponent : opponents) {
+            opponent.setHealth(OPPONENT_HEALTH);
+        }
     }
 }

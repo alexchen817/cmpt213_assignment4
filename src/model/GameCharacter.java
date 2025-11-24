@@ -11,6 +11,9 @@ public class GameCharacter {
         return health;
     }
 
+    public void setHealth(int health) {
+        this.health = health;
+    }
     public void decrementHealth(int damage) {
         this.health -= damage;
     }

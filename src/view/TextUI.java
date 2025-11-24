@@ -1,6 +1,7 @@
 package view;
 
 import model.*;
+import model.equipment.rings.Ring;
 import model.equipment.weapons.Equipment;
 
 import java.util.ArrayList;
@@ -31,21 +32,46 @@ public class TextUI {
                 System.out.println("All Opponents Defeated. Rewarding Random Equipment.");
                 Equipment reward = manager.getRandomEquipment();
                 printEarnedEquipment(reward);
-                handleEquipment(reward);
+                if (manager.checkRingInventoryFull(reward)) {
+                    handleRingReward(reward);
+                } else {
+                    handleEquipment(reward);
+                }
+                resetBoard();
             }
             // spacing
             System.out.println();
         }
     }
 
+    private void handleRingReward(Equipment reward) {
+        if (manager.checkRingInventoryFull(reward)) {
+            UserCharacter userCharacter = manager.getUserCharacter();
+            System.out.println("Ring Inventory Full! Please select a ring to replace:");
+            for (int i = 0; i < userCharacter.getRingsSize(); i++) {
+                System.out.println(i + ". " + userCharacter.getRingsList().get(i));
+            }
+        }
+    }
+
+
+
+    private void resetBoard() {
+        System.out.println();
+        System.out.println("New Game Started");
+        System.out.println("================");
+        manager.resetPlayerHealth();
+        manager.resetOpponentsHealth();
+    }
+
     private void handleEquipment(Equipment reward) {
-        System.out.println("Would you like to equip this item? (Y/N)");
+        System.out.print("Would you like to equip this item? (Y/N): ");
         String input = promptYN();
         if (input.equalsIgnoreCase("y")) {
             System.out.println("Equipped " + reward.getName());
             manager.getUserCharacter().addEquipment(reward);
         } else {
-            System.out.println(reward.getName() + "not equipped");
+            System.out.println(reward.getName() + " discarded");
         }
     }
 
@@ -61,16 +87,10 @@ public class TextUI {
 
     private void printEarnedEquipment(Equipment reward) {
         System.out.println("Earned " + reward.getName() + "!");
-
     }
 
     private boolean allOpponentsDead() {
-        for (Opponent opponent : manager.getOpponents()) {
-            if (opponent.getHealth() >= 0) {
-                return false;
-            }
-        }
-        return true;
+        return manager.allOpponentsDead();
     }
 
     private void clearBoard() {
@@ -84,13 +104,7 @@ public class TextUI {
     }
 
     private boolean allCellsFilled() {
-        GameBoard gameBoard = manager.getBoard();
-        for (OuterCell outerCell : gameBoard.getOuterCellList()) {
-            if (!outerCell.isFilled()) {
-                return false;
-            }
-        }
-        return true;
+        return manager.allCellsFilled();
     }
 
     private void processTurn() {
@@ -188,8 +202,14 @@ public class TextUI {
     private void printOpponentsHealth() {
         List<Opponent> opponents = manager.getOpponents();
         for (Opponent opponent : opponents) {
-            String health = "[" + opponent.getHealth() + "]";
-            System.out.printf("%-10s", health);
+            String health;
+            if (opponent.getHealth() < 0) {
+                health = "[" + 0 + "]";
+                System.out.printf("%-10s", health);
+            } else {
+                health = "[" + opponent.getHealth() + "]";
+                System.out.printf("%-10s", health);
+            }
         }
     }
 }
