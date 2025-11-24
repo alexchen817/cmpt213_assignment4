@@ -9,16 +9,16 @@ import java.util.Random;
 public class EquipmentRandomizer {
     private static final Random randomizer = new Random();
     private final static List<Equipment> EQUIPMENT_LIST = List.of(
+        new LightningWand(),
         new FireStaff(),
         new FrostBow(),
-        new LightningWand(),
-        new SparkleDagger(),
         new StoneHammer(),
         new DiamondSword(),
-        new RingOfMeh(),
-        new RingOfTenacity(),
+        new SparkleDagger(),
         new TheBigOne(),
         new TheLittleOne(),
+        new RingOfTenacity(),
+        new RingOfMeh(),
         new ThePrimeDirective(),
         new TheTwoRing()
     );
