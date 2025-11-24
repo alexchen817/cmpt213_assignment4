@@ -1,8 +1,7 @@
 package model;
 
 import model.equipment.weapons.Equipment;
-import model.equipment.weapons.EquipmentRandomizer;
-import model.equipment.weapons.Weapon;
+import model.equipment.EquipmentRandomizer;
 
 import java.util.List;
 
@@ -69,12 +68,8 @@ public class GameBoardManager {
         return gameBoard.getOpponents();
     }
 
-    public void getRandomWeapon() {
-        Equipment randomEquipment = EquipmentRandomizer.getRandomWeapon();
-        if (randomEquipment instanceof Weapon) {
-
-        } else {
-            userCharacter.addRing();
-        }
+    public void rewardPlayerWithEquipment() {
+        Equipment randomEquipment = EquipmentRandomizer.getRandomEquipment();
+        userCharacter.addEquipment(randomEquipment);
     }
 }
