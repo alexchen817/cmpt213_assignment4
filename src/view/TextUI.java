@@ -136,13 +136,33 @@ public class TextUI {
         }
 
         // add the bonus to the damage
-        String opponentPos = getOpponentPos(idx);
         int damage = (int) (baseDamage * (1 + totalBonus));
-        System.out.println("hit " + opponentPos + " Opponent for " + damage);
-        manager.damageOpponent(idx,damage);
 
         // check weapon atk
+        Weapon weapon = userCharacter.getWeapon();
 
+        int[] dmgArr;
+        if (!(weapon instanceof NullWeapon)) {
+            System.out.println(weapon.getName() + "equipped");
+            dmgArr = weapon.apply(damage, manager.getBoard());
+        } else {
+            // no weapon is equipped
+            dmgArr = new int[]{0, 0, 0};
+            dmgArr[idx] = damage;
+        }
+
+        // attack!
+        for (int i = 0; i < 3; i++) {
+           int dmg = dmgArr[i];
+           if (dmg <= 0) continue;
+           String pos = getOpponentPos(i);
+           if (manager.isOpponentDead(i)) {
+               System.out.println("Missed " + pos + " Opponent.");
+           } else {
+               System.out.println("Hit " + pos + "Opponent for " + dmg);
+               manager.damageOpponent(i, dmg);
+           }
+        }
     }
 
     private String getOpponentPos(int idx) {
