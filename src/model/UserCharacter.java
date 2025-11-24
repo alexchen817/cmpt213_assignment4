@@ -32,15 +32,30 @@ public class UserCharacter extends GameCharacter {
         }
     }
 
+    private void replaceRing(Ring r) {
+
+    }
     public void addEquipment(Equipment randomEquipment) {
         if (randomEquipment instanceof Weapon w) {
             weapon = w;
         } else if (randomEquipment instanceof Ring r) {
+            if (rings.size() == 3) {
+                replaceRing(r);
+            }
             addRing(r);
         }
     }
 
+
     public void removeAllRings() {
         rings.clear();
+    }
+
+    public int getRingsSize() {
+        return this.rings.size();
+    }
+
+    public List<Ring> getRingsList() {
+        return this.rings;
     }
 }
