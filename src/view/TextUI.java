@@ -108,28 +108,57 @@ public class TextUI {
     }
 
     private void processTurn() {
-        String sum = getInput();
-        if (sum.equals("gear")) {
+        while (true) {
+            String input = getInput();
 
-        } else if (sum.startsWith("cheat")) {
-
-        } else if (sum.startsWith("rings")) {
-
-        } else if (sum.startsWith("max")) {
-
-        } else if (sum.startsWith("stats")) {
-
-        } else if (sum.startsWith("new")) {
-
-        } else {
-            // Attempt to parse as a number
-            try {
-                int number = Integer.parseInt(sum);
-                validateUserSum(number);
-            } catch (NumberFormatException e) {
-                // Input is invalid
-                System.out.println("Invalid input. Please enter a valid command or number.");
+            if (handleCommand(input)) {
+                // commands do not count as turn
+                return;
             }
+
+            // try and parse a number
+            try {
+                int number = Integer.parseInt(input);
+                validateUserSum(number);
+                // exit this loop
+                return;
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Please enter a command or a number");
+            }
+        }
+    }
+
+    private boolean handleCommand(String input) {
+        if (input.equalsIgnoreCase("gear")) {
+            printGear();
+            return true;
+        }
+        if (input.startsWith("cheat")) {
+//            processCheat();
+            return true;
+        }
+        if (input.equalsIgnoreCase("new")) {
+//            startNewGame();
+            return true;
+        }
+        if (input.equalsIgnoreCase("stats")) {
+//            printStats();
+            return true;
+        }
+        // input is not a command
+        return false;
+    }
+
+    private void printGear() {
+        UserCharacter userCharacter = manager.getUserCharacter();
+        System.out.println("Weapon Equipped: " + userCharacter.getWeapon().getName());
+        int ringNum = 1;
+        if (!userCharacter.getRingsList().isEmpty()) {
+            for (Ring r : userCharacter.getRingsList()) {
+                System.out.println("ring " + ringNum + ": " + r.getName());
+            }
+        } else {
+            System.out.println("No Rings Equipped!");
         }
 
     }
@@ -155,7 +184,7 @@ public class TextUI {
     }
 
     private String getInput() {
-        System.out.print("Enter a sum: ");
+        System.out.print("Enter a sum/command: ");
         return UIhelper.getInput();
     }
 
