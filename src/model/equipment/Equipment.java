@@ -1,4 +1,4 @@
-package model.equipment.weapons;
+package model.equipment;
 
 public interface Equipment {
     String getName();

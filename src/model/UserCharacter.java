@@ -1,13 +1,12 @@
 package model;
 
-import model.equipment.weapons.Equipment;
+import model.equipment.Equipment;
 import model.equipment.weapons.NullWeapon;
 import model.equipment.rings.Ring;
 import model.equipment.weapons.Weapon;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Scanner;
 
 public class UserCharacter extends GameCharacter {
     private Weapon weapon;
