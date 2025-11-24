@@ -52,4 +52,8 @@ public class UserCharacter extends GameCharacter {
     public List<Ring> getRingsList() {
         return this.rings;
     }
+
+    public void clearRings() {
+        rings.clear();
+    }
 }
