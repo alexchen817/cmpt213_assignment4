@@ -103,14 +103,14 @@ public class GameBoardManager {
         notifyFillCompleted();
     }
 
-    public void defaultFillDamage(int idx) {
+    public void damageOpponent(int idx, int strength) {
         // check which index to damage an opponent.
         List<Opponent> opponents = gameBoard.getOpponents();
-        decrementHealth(opponents.get(gameBoard.getPrimaryTargetIndex()));
+        decrementHealth(opponents.get(gameBoard.getPrimaryTargetIndex()), strength);
     }
 
-    private void decrementHealth(Opponent opponent) {
-        opponent.decrementHealth(this.strength);
+    private void decrementHealth(Opponent opponent, int strength) {
+        opponent.decrementHealth(strength);
         notifyDamageDealt(this.strength);
     }
 
