@@ -56,4 +56,8 @@ public class UserCharacter extends GameCharacter {
     public void clearRings() {
         rings.clear();
     }
+
+    public void removeWeapon() {
+        weapon = new NullWeapon();
+    }
 }
