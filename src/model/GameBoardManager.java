@@ -106,7 +106,7 @@ public class GameBoardManager {
     public void damageOpponent(int idx, int strength) {
         // check which index to damage an opponent.
         List<Opponent> opponents = gameBoard.getOpponents();
-        decrementHealth(opponents.get(gameBoard.getPrimaryTargetIndex()), strength);
+        decrementHealth(opponents.get(idx), strength);
     }
 
     private void decrementHealth(Opponent opponent, int strength) {
@@ -218,5 +218,9 @@ public class GameBoardManager {
         if (ring3 != 0) {
             userCharacter.addEquipment(EquipmentHelper.getEquipment(ring3 + offset));
         }
+    }
+
+    public boolean isOpponentDead(int i) {
+        return gameBoard.getOpponents().get(i).getHealth() <= 0;
     }
 }
