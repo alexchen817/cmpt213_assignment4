@@ -1,8 +1,11 @@
 package model;
 
-import model.equipment.weapons.Equipment;
 import model.equipment.EquipmentRandomizer;
+import model.equipment.rings.Ring;
+import model.equipment.weapons.Equipment;
+import model.equipment.weapons.Weapon;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class GameBoardManager {
@@ -10,12 +13,54 @@ public class GameBoardManager {
     private GameBoard gameBoard;
     private int strength;
     private UserCharacter userCharacter;
+    private List<GameObserver> observers;
 
     public GameBoardManager() {
         gameBoard = new GameBoard();
         this.strength = 0;
         int userHealth = 1000;
         userCharacter = new UserCharacter(userHealth);
+        this.observers = new ArrayList<>();
+    }
+
+    public void addObserver(GameObserver observer) {
+        observers.add(observer);
+    }
+
+    private void notifyWeaponActivated(Weapon weapon) {
+        for (GameObserver observer : observers) {
+            observer.onWeaponActivated(weapon);
+        }
+    }
+
+    private void notifyRingActivated(Ring ring) {
+        for (GameObserver observer : observers) {
+            observer.onRingActivated(ring);
+        }
+    }
+
+    private void notifyMatchEnded(boolean playerWon) {
+        for (GameObserver observer : observers) {
+            observer.onMatchEnded(playerWon);
+        }
+    }
+
+    private void notifyDamageDealt(int amount) {
+        for (GameObserver observer : observers) {
+            observer.onDamageDealt(amount);
+        }
+    }
+
+    private void notifyDamageReceived(int amount) {
+        for (GameObserver observer : observers) {
+            observer.onDamageReceived(amount);
+        }
+    }
+
+    private void notifyFillCompleted() {
+        for (GameObserver observer : observers) {
+            observer.onFillCompleted();
+        }
     }
 
     public GameBoard getBoard() {
@@ -51,6 +96,7 @@ public class GameBoardManager {
         }
         this.strength = 0;
         gameBoard.resetFillStats();
+        notifyFillCompleted();
     }
 
     public void defaultFillDamage(int idx) {
@@ -61,14 +107,31 @@ public class GameBoardManager {
 
     private void decrementHealth(Opponent opponent) {
         opponent.decrementHealth(this.strength);
+        notifyDamageDealt(this.strength);
     }
 
-    // method for the ui to easily get the opponents from manager
+    //ui get opponents form manager with this
     public List<Opponent> getOpponents() {
         return gameBoard.getOpponents();
     }
 
     public Equipment getRandomEquipment() {
        return EquipmentRandomizer.getRandomEquipment();
+    }
+
+    public int[] applyWeapon(int baseDamage) {
+        Weapon weapon = userCharacter.getWeapon();
+        notifyWeaponActivated(weapon);
+        
+        int[] dmg = weapon.apply(baseDamage, gameBoard);
+        
+        //calc total dmg
+        int totalDmg = 0;
+        for (int d : dmg) {
+            totalDmg += d;
+        }
+        notifyDamageDealt(totalDmg);
+        
+        return dmg;
     }
 }
