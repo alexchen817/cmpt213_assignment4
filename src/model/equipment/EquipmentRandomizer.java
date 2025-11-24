@@ -1,6 +1,7 @@
-package model.equipment.weapons;
+package model.equipment;
 
 import model.equipment.rings.*;
+import model.equipment.weapons.*;
 
 import java.util.List;
 import java.util.Random;
@@ -22,7 +23,7 @@ public class EquipmentRandomizer {
         new TheTwoRing()
     );
 
-    public static Equipment getRandomWeapon() {
+    public static Equipment getRandomEquipment() {
         return EQUIPMENT_LIST.get(randomizer.nextInt(EQUIPMENT_LIST.size()));
     }
 }

@@ -1,6 +1,7 @@
 package view;
 
 import model.*;
+import model.equipment.weapons.Equipment;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,9 +25,52 @@ public class TextUI {
                 damageOpponent();
                 clearBoard();
             }
+
+            if (allOpponentsDead()) {
+                // reward player with a random equipment item
+                System.out.println("All Opponents Defeated. Rewarding Random Equipment.");
+                Equipment reward = manager.getRandomEquipment();
+                printEarnedEquipment(reward);
+                handleEquipment(reward);
+            }
             // spacing
             System.out.println();
         }
+    }
+
+    private void handleEquipment(Equipment reward) {
+        System.out.println("Would you like to equip this item? (Y/N)");
+        String input = promptYN();
+        if (input.equalsIgnoreCase("y")) {
+            System.out.println("Equipped " + reward.getName());
+            manager.getUserCharacter().addEquipment(reward);
+        } else {
+            System.out.println(reward.getName() + "not equipped");
+        }
+    }
+
+    private String promptYN() {
+        String input = UIhelper.getInput();
+        while (!input.equalsIgnoreCase("y")
+                && !input.equalsIgnoreCase("n")) {
+            System.out.println("Please Enter Y or N.");
+            input = UIhelper.getInput();
+        }
+        return input;
+    }
+
+    private void printEarnedEquipment(Equipment reward) {
+        System.out.println("Earned " + reward.getName() + "!");
+
+    }
+
+    private boolean allOpponentsDead() {
+        for (Opponent opponent : manager.getOpponents()) {
+            if (opponent.getHealth() >= 0) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private void clearBoard() {

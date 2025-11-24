@@ -1,6 +1,7 @@
 package model;
 
 
+import model.equipment.weapons.Equipment;
 import model.equipment.weapons.NullWeapon;
 import model.equipment.rings.Ring;
 import model.equipment.weapons.Weapon;
@@ -18,6 +19,21 @@ public class UserCharacter extends GameCharacter {
         rings = new ArrayList<>();
     }
 
-    public void addRing() {
+    public void addRing(Ring ring) {
+        if (rings.size() < 3) {
+            rings.add(ring);
+        }
+    }
+
+    public void addEquipment(Equipment randomEquipment) {
+        if (randomEquipment instanceof Weapon w) {
+            weapon = w;
+        } else if (randomEquipment instanceof Ring r) {
+            addRing(r);
+        }
+    }
+
+    public void removeAllRings() {
+        rings.clear();
     }
 }
