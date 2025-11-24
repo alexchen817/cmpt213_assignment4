@@ -10,7 +10,7 @@ public class GameBoard {
     Random rand = new Random();
     private int MAX_INT = 15;
     private final int DAMAGE = 50; 
-    private final int OPPONENT_HEALTH = 5;
+    private final int OPPONENT_HEALTH = 200;
     //for lightning wand and sparkle dagger weapons
     private long fillStartTime;
     //for fire staff, frost bow, stone hammer, and diamond sword

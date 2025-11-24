@@ -1,7 +1,7 @@
 package model;
 
 import model.equipment.rings.Ring;
-import model.equipment.weapons.Equipment;
+import model.equipment.Equipment;
 import model.equipment.EquipmentHelper;
 import model.equipment.weapons.Weapon;
 import java.util.ArrayList;

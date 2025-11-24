@@ -2,7 +2,7 @@ package view;
 
 import model.*;
 import model.equipment.rings.Ring;
-import model.equipment.weapons.Equipment;
+import model.equipment.Equipment;
 import model.equipment.weapons.NullWeapon;
 import model.equipment.weapons.Weapon;
 
@@ -120,48 +120,57 @@ public class TextUI {
         manager.clearFill();
     }
 
-    private void damageOpponent() {
-        int idx = manager.getBoard().getPrimaryTargetIndex();
-        int baseDamage = manager.getStrength();
+    int calculateRingBonus(int baseDamage) {
         UserCharacter userCharacter = manager.getUserCharacter();
-        System.out.println("Fill Complete! Strength is " + baseDamage + ".");
-
-        double totalBonus = 0.0;
+        double ringBonus = 0.0;
         for (Ring r : userCharacter.getRingsList()) {
             double bonus = r.checkBonus(baseDamage);
             if (bonus > 0.0) {
                 System.out.println(r.getName() + " adds " + (int)(bonus * 100) + "% bonus damage.");
-                totalBonus += bonus;
+                ringBonus += bonus;
             }
         }
+        baseDamage = (int)(baseDamage * (ringBonus + 1));
+        return baseDamage;
+    }
 
-        // add the bonus to the damage
-        int damage = (int) (baseDamage * (1 + totalBonus));
-
-        // check weapon atk
+    private void damageOpponent() {
+        int idx = manager.getBoard().getPrimaryTargetIndex();
+        int baseDamage = manager.getStrength();
+        System.out.println("Fill Complete! Strength is " + baseDamage + ".");
+        UserCharacter userCharacter = manager.getUserCharacter();
         Weapon weapon = userCharacter.getWeapon();
 
-        int[] dmgArr;
+        baseDamage = calculateRingBonus(baseDamage);
+
+        int[] dmgArr = new int[]{0, 0, 0};
         if (!(weapon instanceof NullWeapon)) {
-            System.out.println(weapon.getName() + "equipped");
-            dmgArr = weapon.apply(damage, manager.getBoard());
+            System.out.println(weapon.getName() + " activated.");
+            dmgArr = weapon.apply(baseDamage, manager.getBoard());
         } else {
             // no weapon is equipped
-            dmgArr = new int[]{0, 0, 0};
-            dmgArr[idx] = damage;
+            dmgArr[idx] = baseDamage;
         }
 
+        attackOpponents(dmgArr);
+
+    }
+
+    private void attackOpponents(int[] dmgArr) {
         // attack!
         for (int i = 0; i < 3; i++) {
-           int dmg = dmgArr[i];
-           if (dmg <= 0) continue;
-           String pos = getOpponentPos(i);
-           if (manager.isOpponentDead(i)) {
-               System.out.println("Missed " + pos + " Opponent.");
-           } else {
-               System.out.println("Hit " + pos + "Opponent for " + dmg);
-               manager.damageOpponent(i, dmg);
-           }
+            int dmg = dmgArr[i];
+            if (dmg <= 0) continue;
+            String pos = getOpponentPos(i);
+            if (manager.isOpponentDead(i)) {
+                System.out.println("Missed " + pos + " Opponent.");
+            } else {
+                System.out.println("Hits " + pos + " Opponent for " + dmg);
+                manager.damageOpponent(i, dmg);
+            }
+            if (manager.isOpponentDead(i)) {
+                System.out.println("Kills " + pos + " Opponent!");
+            }
         }
     }
 
@@ -274,7 +283,7 @@ public class TextUI {
             }
         }
         if (invalid) {
-            System.out.println("invalid ring indecies");
+            System.out.println("invalid ring indecies (0-6)");
         } else {
             // equip!
             equipRingsCheat(ringIndecies.get(0), ringIndecies.get(1), ringIndecies.get(2));
@@ -294,7 +303,7 @@ public class TextUI {
             int weaponNum = Integer.parseInt(partsOfString[2]);
             equipWeaponCheat(weaponNum);
         } catch (NumberFormatException e) {
-            System.out.println("Invalid weapon number");
+            System.out.println("Invalid weapon number (0-6");
         }
     }
 
