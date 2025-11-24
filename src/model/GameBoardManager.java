@@ -16,10 +16,57 @@ public class GameBoardManager {
     private int strength;
     private UserCharacter userCharacter;
     private final int USER_HEALTH = 1000;
+    private Stats stats;
+
     public GameBoardManager() {
         gameBoard = new GameBoard();
         this.strength = 0;
-        userCharacter = new UserCharacter(USER_HEALTH);
+        int userHealth = 1000;
+        userCharacter = new UserCharacter(userHealth);
+        this.observers = new ArrayList<>();
+        stats = new Stats();
+        addObserver(stats);
+    }
+
+    public void addObserver(GameObserver observer) {
+        observers.add(observer);
+    }
+
+    private void notifyWeaponActivated(Weapon weapon) {
+        for (GameObserver observer : observers) {
+            observer.onWeaponActivated(weapon);
+        }
+    }
+
+    private void notifyRingActivated(Ring ring) {
+        for (GameObserver observer : observers) {
+            observer.onRingActivated(ring);
+        }
+    }
+
+    private void notifyMatchEnded(boolean playerWon) {
+        for (GameObserver observer : observers) {
+            observer.onMatchEnded(playerWon);
+        }
+    }
+
+    private void notifyDamageDealt(int amount) {
+        for (GameObserver observer : observers) {
+            observer.onDamageDealt(amount);
+        }
+    }
+
+    private void notifyDamageReceived(int amount) {
+        for (GameObserver observer : observers) {
+            observer.onDamageReceived(amount);
+        }
+    }
+
+    private void notifyFillCompleted() {
+        for (GameObserver observer : observers) {
+            observer.onFillCompleted();
+        }
+        userCharacter.setHealth(USER_HEALTH);
     }
 
     public GameBoard getBoard() {
@@ -80,7 +127,7 @@ public class GameBoardManager {
 
     public boolean allOpponentsDead() {
         for (Opponent opponent : getOpponents()) {
-            if (opponent.getHealth() >= 0) {
+            if (opponent.getHealth() > 0) {
                 return false;
             }
         }
@@ -114,5 +161,9 @@ public class GameBoardManager {
             }
         }
         return ringInvetoryIsFull;
+    }
+
+    public Stats getStats() {
+        return this.stats;
     }
 }
