@@ -173,7 +173,7 @@ public class GameBoardManager {
 
     public void EquipWeaponCheat(int weaponNum) {
         // get the weapon from the list
-        Equipment equipment = EquipmentHelper.getEquipment(weaponNum);
+        Equipment equipment = EquipmentHelper.getEquipment(weaponNum - 1);
         getUserCharacter().addEquipment(equipment);
     }
 
@@ -188,8 +188,7 @@ public class GameBoardManager {
     }
 
     public void EquipRingsCheat(int ring1, int ring2, int ring3) {
-        UserCharacter userCharacter1 = getUserCharacter();
-        // index where rings start
+        // index where weapons end
         int offset = 5;
         // first clear the rings
         userCharacter.clearRings();
@@ -201,7 +200,7 @@ public class GameBoardManager {
             userCharacter.addEquipment(EquipmentHelper.getEquipment(ring2 + offset));
         }
         if (ring3 != 0) {
-            userCharacter.addEquipment(EquipmentHelper.getEquipment(ring2 + offset));
+            userCharacter.addEquipment(EquipmentHelper.getEquipment(ring3 + offset));
         }
     }
 }

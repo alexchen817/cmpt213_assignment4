@@ -1,8 +1,6 @@
 package view;
 
-import com.sun.security.auth.NTNumericCredential;
 import model.*;
-import model.equipment.EquipmentHelper;
 import model.equipment.rings.Ring;
 import model.equipment.weapons.Equipment;
 
@@ -214,13 +212,22 @@ public class TextUI {
             System.out.println("Need to specify 3 rings");
             return;
         }
-        try {
-            int ring1 = Integer.parseInt(partsOfString[2]);
-            int ring2 = Integer.parseInt(partsOfString[3]);
-            int ring3 = Integer.parseInt(partsOfString[4]);
-            equipRingsCheat(ring1, ring2, ring3);
-        } catch (NumberFormatException e) {
-            System.out.println("Invalid ring numbers");
+        List<Integer> ringIndecies = new ArrayList<>();
+        ringIndecies.add(Integer.parseInt(partsOfString[2]));
+        ringIndecies.add(Integer.parseInt(partsOfString[3]));
+        ringIndecies.add(Integer.parseInt(partsOfString[4]));
+        boolean invalid = false;
+        for (int ringIdx : ringIndecies) {
+            if (ringIdx < 1 || ringIdx > 6) {
+                invalid = true;
+                break;
+            }
+        }
+        if (invalid) {
+            System.out.println("invalid ring indecies");
+        } else {
+            // equip!
+            equipRingsCheat(ringIndecies.get(0), ringIndecies.get(1), ringIndecies.get(2));
         }
     }
 
@@ -242,14 +249,25 @@ public class TextUI {
     }
 
     private void equipWeaponCheat(int weaponNum) {
+        if (weaponNum == 0) {
+            System.out.println("Removing weapon.");
+            manager.getUserCharacter().removeWeapon();
+            return;
+        }
+        if (weaponNum < 1 || weaponNum > 6) {
+            System.out.println("Invalid weapon index, aborting cheat command");
+            return;
+        }
         manager.EquipWeaponCheat(weaponNum);
     }
 
     private void cheatHighHealth() {
+        System.out.println("Setting high opponent health");
         manager.cheatHighHealth();
     }
 
     private void cheatLowHealth() {
+        System.out.println("Setting low opponent health");
         manager.cheatLowHealth();
     }
 
@@ -283,6 +301,7 @@ public class TextUI {
         if (!userCharacter.getRingsList().isEmpty()) {
             for (Ring r : userCharacter.getRingsList()) {
                 System.out.println("ring " + ringNum + ": " + r.getName());
+                ringNum++;
             }
         } else {
             System.out.println("No Rings Equipped!");
