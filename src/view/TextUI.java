@@ -11,11 +11,9 @@ import java.util.Map;
 public class TextUI {
     private GameBoardManager manager;
     private TextUIHelper UIhelper;
-    private Stats stats;
-    public TextUI(GameBoardManager manager, Stats stats) {
+    public TextUI(GameBoardManager manager) {
         this.manager = manager;
         UIhelper = new TextUIHelper();
-        this.stats = stats;
     }
 
     public void startGame() {
@@ -39,7 +37,7 @@ public class TextUI {
                 } else {
                     handleEquipment(reward);
                 }
-                resetBoard();
+                resetBoard(true);
             }
             // spacing
             System.out.println();
@@ -56,14 +54,11 @@ public class TextUI {
         }
     }
 
-
-
-    private void resetBoard() {
+    private void resetBoard(boolean playerWon) {
         System.out.println();
         System.out.println("New Game Started");
         System.out.println("================");
-        manager.resetPlayerHealth();
-        manager.resetOpponentsHealth();
+        manager.endMatch(playerWon);
     }
 
     private void handleEquipment(Equipment reward) {
@@ -140,7 +135,7 @@ public class TextUI {
             return true;
         }
         if (input.equalsIgnoreCase("new")) {
-//            startNewGame();
+            startNewGame();
             return true;
         }
         if (input.equalsIgnoreCase("stats")) {
@@ -151,7 +146,12 @@ public class TextUI {
         return false;
     }
 
+    private void startNewGame() {
+        resetBoard(false);
+    }
+
     private void printStats() {
+        Stats stats = manager.getStats();
         System.out.println("Equipment Activations:");
         for (Map.Entry<String, Integer> entry : stats.getEquipmentActivations().entrySet()) {
             System.out.printf("%-20s %d%n", entry.getKey(), entry.getValue());
