@@ -198,6 +198,7 @@ public class TextUI {
         try {
             int maxValue = Integer.parseInt(partsOfString[2]);
             setMaxBoardValue(maxValue);
+            System.out.println("set new board max to " + maxValue);
         } catch (NumberFormatException e) {
             System.out.println("Invalid max value");
         }
@@ -218,7 +219,7 @@ public class TextUI {
         ringIndecies.add(Integer.parseInt(partsOfString[4]));
         boolean invalid = false;
         for (int ringIdx : ringIndecies) {
-            if (ringIdx < 1 || ringIdx > 6) {
+            if (ringIdx < 0 || ringIdx > 6) {
                 invalid = true;
                 break;
             }
