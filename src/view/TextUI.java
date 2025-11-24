@@ -34,8 +34,9 @@ public class TextUI {
     }
 
     private void damageOpponent() {
-        int idx = manager.getLastChangedCellIndex();
-        manager.damageOpponent(idx);
+
+        int idx = manager.getBoard().getLastFilledCellIndex();
+        manager.defaultFillDamage(idx);
     }
 
     private boolean allCellsFilled() {
@@ -76,21 +77,22 @@ public class TextUI {
     }
 
     private void validateUserSum(int sum) {
+        GameBoard board = manager.getBoard();
         // get all occurrences of matching cells
-        List<OuterCell> matchingCells = manager.getAllMatchingCells(sum);
+        List<OuterCell> matchingCells = board.getAllMatchingCells(sum);
         if (matchingCells.isEmpty()) {
             // not a successful move
             // opponent attacks player character
         } else {
             // successful
             // get a non-filled cell
-            OuterCell cell = manager.getNonFilledMatchingCell(matchingCells);
+            OuterCell cell = board.getNonFilledMatchingCell(matchingCells);
             // add matching cell to fill strength
             manager.addToFill(cell);
             // replace middle cell with number in the matching cell
-            manager.replaceInnerCell(cell);
+            board.replaceInnerCell(cell);
             //  replace matching cell with another random number
-            manager.replaceMatchingCell(cell);
+            board.replaceMatchingCell(cell);
         }
     }
 
@@ -126,7 +128,12 @@ public class TextUI {
         }
         System.out.println();
         printUserHealth();
+        printFillStrength();
         System.out.println();
+    }
+
+    private void printFillStrength() {
+        System.out.println("Fill Strength: " + manager.getStrength());
     }
 
     private void printUserHealth() {

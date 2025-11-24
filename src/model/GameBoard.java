@@ -15,15 +15,27 @@ public class GameBoard {
     private long fillStartTime;
     //for fire staff, frost bow, stone hammer, and diamond sword
     private List<Integer> fillHistory;
-    
+
+
+
     //needed for all weapons
     private int lastFilledCellIndex;
     private List<Opponent> opponents;
 
     public GameBoard() {
         initializeCells();
+        initializeOpponents();
         this.fillHistory = new ArrayList<>();
         this.lastFilledCellIndex = -1;
+    }
+
+    private void initializeOpponents() {
+        opponents = new ArrayList<>();
+        // init opponents
+        int opponentHealth = 500;
+        for (int i = 0; i < 3; i++) {
+            opponents.add(new Opponent(opponentHealth));
+        }
     }
 
     private void initializeCells() {
@@ -82,29 +94,82 @@ public class GameBoard {
         return System.currentTimeMillis() - this.fillStartTime;
     }
 
+    public int getLastFilledCellIndex() {
+        return lastFilledCellIndex;
+    }
+
     public void setLastFilledCellIndex(int idx) {
         this.lastFilledCellIndex = idx;
+    }
+
+    public int getCellIdx(OuterCell cell) {
+        for (int i = 0; i < getOuterCellsSize(); i++) {
+            if (cell == getOuterCell(i)) {
+                return i;
+            }
+        }
+        // return -1 if not found
+        return -1;
+    }
+
+    public void replaceInnerCell(OuterCell cell) {
+        InnerCell innerCell = getInnerCell();
+        // replace
+        innerCell.setValue(cell.getValue());
+    }
+
+    public List<OuterCell> getAllMatchingCells(int sum) {
+        List<OuterCell> matchingCells = new ArrayList<>();
+        InnerCell innerCell = getInnerCell();
+        for (int i = 0; i < getOuterCellsSize(); i++) {
+            int value = getOuterCell(i).getValue();
+            int intermediateSum = value + innerCell.getValue();
+            if (intermediateSum == sum) {
+                matchingCells.add(getOuterCell(i));
+            }
+        }
+        return matchingCells;
+    }
+
+    public OuterCell getNonFilledMatchingCell(List<OuterCell> matchingCells) {
+        for (int i = 0; i < matchingCells.size(); i++) {
+            OuterCell currentCell = matchingCells.get(i);
+            if (!currentCell.isFilled()) {
+                return currentCell;
+            }
+        }
+
+        // if all cells are already filled then return a randomized, nonfilled cell
+        return getRandomMatchingCell(matchingCells);
+    }
+
+    private OuterCell getRandomMatchingCell(List<OuterCell> matchingCells) {
+        Random rand = getRandomGenerator();
+        int randNum = rand.nextInt(matchingCells.size());
+        return matchingCells.get(randNum);
+    }
+
+    public void replaceMatchingCell(OuterCell cell) {
+        Random rand = getRandomGenerator();
+        int randNum = rand.nextInt(16);
+        cell.setValue(randNum);
     }
 
     public int getPrimaryTargetIndex() {
         if (lastFilledCellIndex == -1) return -1;
 
-        switch (lastFilledCellIndex) {
-            case 0: case 3: case 5: return 0;
-            case 1: case 6: return 1;
-            case 2: case 4: case 7: return 2;
-            default: return -1;
-        }
+        return switch (lastFilledCellIndex) {
+            case 0, 3, 5 -> 0;
+            case 1, 6 -> 1;
+            case 2, 4, 7 -> 2;
+            default -> -1;
+        };
     }
 
     public void resetFillStats() {
         this.fillHistory.clear();
         this.lastFilledCellIndex = -1;
         this.fillStartTime = 0;
-    }
-
-    public void setOpponents(List<Opponent> opponents) {
-        this.opponents = opponents;
     }
 
     public List<Opponent> getOpponents() {

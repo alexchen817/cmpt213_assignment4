@@ -1,4 +1,7 @@
-package model;
+package model.equipment;
+
+import model.GameBoard;
+import model.Opponent;
 
 import java.util.ArrayList;
 import java.util.List;

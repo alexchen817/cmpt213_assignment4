@@ -1,4 +1,6 @@
-package model;
+package model.equipment;
+
+import model.GameBoard;
 
 public class StoneHammer implements Weapon {
     @Override

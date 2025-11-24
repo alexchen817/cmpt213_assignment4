@@ -1,6 +1,6 @@
-package model;
+package model.equipment;
 
-import java.util.List;
+import model.GameBoard;
 
 public class FireStaff implements Weapon {
     @Override
