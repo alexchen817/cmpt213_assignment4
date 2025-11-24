@@ -1,4 +1,4 @@
-package model;
+package model.equipment;
 
 public class TheBigOne implements Ring {
     @Override
