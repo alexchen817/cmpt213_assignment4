@@ -1,10 +1,9 @@
 package model;
 
-import model.equipment.EquipmentRandomizer;
 import model.equipment.rings.Ring;
 import model.equipment.weapons.Equipment;
+import model.equipment.EquipmentHelper;
 import model.equipment.weapons.Weapon;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,6 +13,8 @@ public class GameBoardManager {
     private int strength;
     private UserCharacter userCharacter;
     private List<GameObserver> observers;
+    private final int USER_HEALTH = 1000;
+    private Stats stats;
 
     public GameBoardManager() {
         gameBoard = new GameBoard();
@@ -21,6 +22,8 @@ public class GameBoardManager {
         int userHealth = 1000;
         userCharacter = new UserCharacter(userHealth);
         this.observers = new ArrayList<>();
+        stats = new Stats();
+        addObserver(stats);
     }
 
     public void addObserver(GameObserver observer) {
@@ -61,6 +64,7 @@ public class GameBoardManager {
         for (GameObserver observer : observers) {
             observer.onFillCompleted();
         }
+        userCharacter.setHealth(USER_HEALTH);
     }
 
     public GameBoard getBoard() {
@@ -99,39 +103,124 @@ public class GameBoardManager {
         notifyFillCompleted();
     }
 
-    public void defaultFillDamage(int idx) {
+    public void damageOpponent(int idx, int strength) {
         // check which index to damage an opponent.
         List<Opponent> opponents = gameBoard.getOpponents();
-        decrementHealth(opponents.get(gameBoard.getPrimaryTargetIndex()));
+        decrementHealth(opponents.get(idx), strength);
     }
 
-    private void decrementHealth(Opponent opponent) {
-        opponent.decrementHealth(this.strength);
+    private void decrementHealth(Opponent opponent, int strength) {
+        opponent.decrementHealth(strength);
         notifyDamageDealt(this.strength);
     }
 
-    //ui get opponents form manager with this
+    //ui get opponents from manager with this
     public List<Opponent> getOpponents() {
         return gameBoard.getOpponents();
     }
 
     public Equipment getRandomEquipment() {
-       return EquipmentRandomizer.getRandomEquipment();
+       return EquipmentHelper.getRandomEquipment();
     }
 
     public int[] applyWeapon(int baseDamage) {
         Weapon weapon = userCharacter.getWeapon();
         notifyWeaponActivated(weapon);
-        
+
         int[] dmg = weapon.apply(baseDamage, gameBoard);
-        
+
         //calc total dmg
         int totalDmg = 0;
         for (int d : dmg) {
             totalDmg += d;
         }
         notifyDamageDealt(totalDmg);
-        
+
         return dmg;
+    }
+
+    public boolean allOpponentsDead() {
+        for (Opponent opponent : getOpponents()) {
+            if (opponent.getHealth() > 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public boolean allCellsFilled() {
+        GameBoard gameBoard = getBoard();
+        for (OuterCell outerCell : gameBoard.getOuterCellList()) {
+            if (!outerCell.isFilled()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public void resetOpponentsHealth() {
+        gameBoard.resetOpponentHealth();
+    }
+
+    public void resetPlayerHealth() {
+        userCharacter.setHealth(USER_HEALTH);
+    }
+
+    public boolean checkRingInventoryFull(Equipment reward) {
+        boolean ringInvetoryIsFull = false;
+        if (reward instanceof Ring) {
+            int ringListSize = getUserCharacter().getRingsSize();
+            if (ringListSize == 3) {
+                ringInvetoryIsFull = true;
+            }
+        }
+        return ringInvetoryIsFull;
+    }
+
+    public Stats getStats() {
+        return this.stats;
+    }
+
+    public void endMatch(boolean playerWon) {
+        notifyMatchEnded(playerWon);
+        resetPlayerHealth();
+        resetOpponentsHealth();
+    }
+
+    public void EquipWeaponCheat(int weaponNum) {
+        // get the weapon from the list
+        Equipment equipment = EquipmentHelper.getEquipment(weaponNum - 1);
+        getUserCharacter().addEquipment(equipment);
+    }
+
+    public void cheatHighHealth() {
+        int newHealth = 1000;
+        gameBoard.setOpponentHealth(newHealth);
+    }
+
+    public void cheatLowHealth() {
+        int newHealth = 10;
+        gameBoard.setOpponentHealth(newHealth);
+    }
+
+    public void EquipRingsCheat(int ring1, int ring2, int ring3) {
+        // index where weapons end
+        int offset = 5;
+        // first clear the rings
+        userCharacter.clearRings();
+        // only add if nonzero
+        if (ring1 != 0) {
+            userCharacter.addEquipment(EquipmentHelper.getEquipment(ring1 + offset));
+        }
+        if (ring2 != 0) {
+            userCharacter.addEquipment(EquipmentHelper.getEquipment(ring2 + offset));
+        }
+        if (ring3 != 0) {
+            userCharacter.addEquipment(EquipmentHelper.getEquipment(ring3 + offset));
+        }
+    }
+
+    public boolean isOpponentDead(int i) {
+        return gameBoard.getOpponents().get(i).getHealth() <= 0;
     }
 }

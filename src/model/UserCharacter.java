@@ -7,6 +7,7 @@ import model.equipment.weapons.Weapon;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Scanner;
 
 public class UserCharacter extends GameCharacter {
     private Weapon weapon;
@@ -32,6 +33,10 @@ public class UserCharacter extends GameCharacter {
         }
     }
 
+    public void replaceRing(Ring newRing, int idx) {
+        rings.set(idx, newRing);
+    }
+
     public void addEquipment(Equipment randomEquipment) {
         if (randomEquipment instanceof Weapon w) {
             weapon = w;
@@ -40,7 +45,19 @@ public class UserCharacter extends GameCharacter {
         }
     }
 
-    public void removeAllRings() {
+    public int getRingsSize() {
+        return this.rings.size();
+    }
+
+    public List<Ring> getRingsList() {
+        return this.rings;
+    }
+
+    public void clearRings() {
         rings.clear();
+    }
+
+    public void removeWeapon() {
+        weapon = new NullWeapon();
     }
 }

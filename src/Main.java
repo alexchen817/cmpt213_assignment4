@@ -1,8 +1,10 @@
+import model.GameBoardManager;
 import view.TextUI;
 
 public class Main {
     public static void main(String[] args) {
-        TextUI ui = new TextUI();
+        GameBoardManager manager = new GameBoardManager();
+        TextUI ui = new TextUI(manager);
         ui.startGame();
     }
 }
