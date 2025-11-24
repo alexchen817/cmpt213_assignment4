@@ -3,6 +3,8 @@ package view;
 import model.*;
 import model.equipment.rings.Ring;
 import model.equipment.weapons.Equipment;
+import model.equipment.weapons.NullWeapon;
+import model.equipment.weapons.Weapon;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +24,6 @@ public class TextUI {
             printBoard();
             processTurn();
             if (allCellsFilled()) {
-                System.out.println("Fill complete! Strength is " + manager.getStrength() + ".");
                 damageOpponent();
                 clearBoard();
             }
@@ -120,9 +121,37 @@ public class TextUI {
     }
 
     private void damageOpponent() {
+        int idx = manager.getBoard().getPrimaryTargetIndex();
+        int baseDamage = manager.getStrength();
+        UserCharacter userCharacter = manager.getUserCharacter();
+        System.out.println("Fill Complete! Strength is " + baseDamage + ".");
 
-        int idx = manager.getBoard().getLastFilledCellIndex();
-        manager.defaultFillDamage(idx);
+        double totalBonus = 0.0;
+        for (Ring r : userCharacter.getRingsList()) {
+            double bonus = r.checkBonus(baseDamage);
+            if (bonus > 0.0) {
+                System.out.println(r.getName() + " adds " + (int)(bonus * 100) + "% bonus damage.");
+                totalBonus += bonus;
+            }
+        }
+
+        // add the bonus to the damage
+        String opponentPos = getOpponentPos(idx);
+        int damage = (int) (baseDamage * (1 + totalBonus));
+        System.out.println("hit " + opponentPos + " Opponent for " + damage);
+        manager.damageOpponent(idx,damage);
+
+        // check weapon atk
+
+    }
+
+    private String getOpponentPos(int idx) {
+        return switch (idx) {
+            case 0 -> "Left";
+            case 1 -> "Middle";
+            case 2 -> "Right";
+            default -> throw new IllegalStateException("Unexpected value: " + idx);
+        };
     }
 
     private boolean allCellsFilled() {
