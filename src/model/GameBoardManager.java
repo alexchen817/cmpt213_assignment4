@@ -2,9 +2,7 @@ package model;
 
 import model.equipment.rings.Ring;
 import model.equipment.weapons.Equipment;
-import model.equipment.EquipmentRandomizer;
-import model.equipment.rings.Ring;
-import model.equipment.weapons.Equipment;
+import model.equipment.EquipmentHelper;
 import model.equipment.weapons.Weapon;
 
 import java.util.ArrayList;
@@ -122,7 +120,7 @@ public class GameBoardManager {
     }
 
     public Equipment getRandomEquipment() {
-       return EquipmentRandomizer.getRandomEquipment();
+       return EquipmentHelper.getRandomEquipment();
     }
 
     public boolean allOpponentsDead() {
@@ -171,5 +169,24 @@ public class GameBoardManager {
         notifyMatchEnded(playerWon);
         resetPlayerHealth();
         resetOpponentsHealth();
+    }
+
+    public void EquipWeaponCheat(int weaponNum) {
+        // get the weapon from the list
+        Equipment equipment = EquipmentHelper.getEquipment(weaponNum);
+        getUserCharacter().addEquipment(equipment);
+    }
+
+    public void cheatHighHealth() {
+        int newHealth = 1000;
+        gameBoard.setOpponentHealth(newHealth);
+    }
+
+    public void cheatLowHealth() {
+        int newHealth = 10;
+        gameBoard.setOpponentHealth(newHealth);
+    }
+
+    public void EquipRingsCheat(int ring1, int ring2, int ring3) {
     }
 }

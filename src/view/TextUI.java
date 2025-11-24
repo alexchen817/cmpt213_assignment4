@@ -1,6 +1,8 @@
 package view;
 
+import com.sun.security.auth.NTNumericCredential;
 import model.*;
+import model.equipment.EquipmentHelper;
 import model.equipment.rings.Ring;
 import model.equipment.weapons.Equipment;
 
@@ -62,14 +64,39 @@ public class TextUI {
     }
 
     private void handleEquipment(Equipment reward) {
+        UserCharacter userCharacter = manager.getUserCharacter();
         System.out.print("Would you like to equip this item? (Y/N): ");
         String input = promptYN();
-        if (input.equalsIgnoreCase("y")) {
-            System.out.println("Equipped " + reward.getName());
-            manager.getUserCharacter().addEquipment(reward);
-        } else {
+
+        if (!input.equalsIgnoreCase("y")) {
             System.out.println(reward.getName() + " discarded");
+            return;
         }
+
+        if (reward instanceof Ring && userCharacter.getRingsSize() == 3) {
+            System.out.println("You already have 3 rings. Please select a ring to replace:");
+            for (int i = 0; i < userCharacter.getRingsSize(); i++) {
+                System.out.println(i + 1 + ": " + userCharacter.getRingsList().get(i).getName());
+            }
+            int idxChoice = promptRingIndex();
+            userCharacter.replaceRing((Ring)reward, idxChoice - 1);
+            System.out.println("Replaced ring at slot " + idxChoice + " with " + reward.getName());
+        } else {
+            userCharacter.addEquipment(reward);
+            System.out.println("Equipped " + reward.getName());
+        }
+    }
+
+    private int promptRingIndex() {
+        System.out.print("Enter the number of the ring to replace: ");
+        String choice = UIhelper.getInput();
+        UserCharacter userCharacter = manager.getUserCharacter();
+        while (Integer.parseInt(choice) < 1 || Integer.parseInt(choice)
+                                            > userCharacter.getRingsSize()) {
+            System.out.print("Invalid Entry, Try a number between 1 and 3: ");
+            choice = UIhelper.getInput();
+        }
+        return Integer.parseInt(choice);
     }
 
     private String promptYN() {
@@ -131,7 +158,7 @@ public class TextUI {
             return true;
         }
         if (input.startsWith("cheat")) {
-//            processCheat();
+            processCheat(input);
             return true;
         }
         if (input.equalsIgnoreCase("new")) {
@@ -145,6 +172,87 @@ public class TextUI {
         // input is not a command
         return false;
     }
+
+    private void processCheat(String input) {
+        String[] partsOfString = input.split("\\s");
+        if (partsOfString.length < 2) {
+            System.out.println("Invalid Cheat command");
+            return;
+        }
+
+        String subCheatCommand = partsOfString[1];
+        
+        switch (subCheatCommand) {
+            case "lowhealth" -> cheatLowHealth();
+            case "highhealth" -> cheatHighHealth();
+            case "weapon" -> cheatWeapon(partsOfString);
+            case "rings" -> cheatRings(partsOfString);
+            case "max" -> cheatMax(partsOfString);
+            default -> System.out.println("Unknown cheat command.");
+        }
+    }
+
+    private void cheatMax(String[] partsOfString) {
+        if (partsOfString.length < 3) {
+            System.out.println("Need to specify max value");
+            return;
+        }
+        try {
+            int maxValue = Integer.parseInt(partsOfString[2]);
+            setMaxBoardValue(maxValue);
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid max value");
+        }
+    }
+
+    private void setMaxBoardValue(int maxValue) {
+        manager.getBoard().setMaxBoardValue(maxValue);
+    }
+
+    private void cheatRings(String[] partsOfString) {
+        if (partsOfString.length != 5) {
+            System.out.println("Need to specify 3 rings");
+            return;
+        }
+        try {
+            int ring1 = Integer.parseInt(partsOfString[2]);
+            int ring2 = Integer.parseInt(partsOfString[3]);
+            int ring3 = Integer.parseInt(partsOfString[4]);
+            equipRingsCheat(ring1, ring2, ring3);
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid ring numbers");
+        }
+    }
+
+    private void equipRingsCheat(int ring1, int ring2, int ring3) {
+        manager.EquipRingsCheat(ring1, ring2, ring3);
+    }
+
+    private void cheatWeapon(String[] partsOfString) {
+        if (partsOfString.length < 3) {
+            System.out.println("Specify a weapon number.");
+            return;
+        }
+        try {
+            int weaponNum = Integer.parseInt(partsOfString[2]);
+            equipWeaponCheat(weaponNum);
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid weapon number");
+        }
+    }
+
+    private void equipWeaponCheat(int weaponNum) {
+        manager.EquipWeaponCheat(weaponNum);
+    }
+
+    private void cheatHighHealth() {
+        manager.cheatHighHealth();
+    }
+
+    private void cheatLowHealth() {
+        manager.cheatLowHealth();
+    }
+
 
     private void startNewGame() {
         resetBoard(false);

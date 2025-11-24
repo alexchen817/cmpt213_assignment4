@@ -8,7 +8,7 @@ public class GameBoard {
     private InnerCell innerCell;
     private List<OuterCell> outerCells;
     Random rand = new Random();
-    private final int MAX_INT = 15;
+    private int MAX_INT = 15;
     private final int DAMAGE = 50; 
     private final int OPPONENT_HEALTH = 5;
     //for lightning wand and sparkle dagger weapons
@@ -46,7 +46,7 @@ public class GameBoard {
         int size = 8;
         for (int i = 0; i < size; i++) {
             // 0 to 15 inclusive
-            randNum = rand.nextInt(16);
+            randNum = rand.nextInt(MAX_INT + 1);
             outerCells.add(new OuterCell(randNum));
         }
     }
@@ -150,7 +150,7 @@ public class GameBoard {
 
     public void replaceMatchingCell(OuterCell cell) {
         Random rand = getRandomGenerator();
-        int randNum = rand.nextInt(16);
+        int randNum = rand.nextInt(MAX_INT + 1);
         cell.setValue(randNum);
     }
 
@@ -179,5 +179,14 @@ public class GameBoard {
         for (Opponent opponent : opponents) {
             opponent.setHealth(OPPONENT_HEALTH);
         }
+    }
+
+    public void setOpponentHealth(int newHealth) {
+        for (Opponent opponent : opponents) {
+            opponent.setHealth(newHealth);
+        }
+    }
+    public void setMaxBoardValue(int value) {
+        MAX_INT = value;
     }
 }
