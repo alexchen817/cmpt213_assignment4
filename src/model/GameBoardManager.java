@@ -166,4 +166,10 @@ public class GameBoardManager {
     public Stats getStats() {
         return this.stats;
     }
+
+    public void endMatch(boolean playerWon) {
+        notifyMatchEnded(playerWon);
+        resetPlayerHealth();
+        resetOpponentsHealth();
+    }
 }
