@@ -1,4 +1,4 @@
-package model.equipment;
+package model.equipment.weapons;
 
 import model.GameBoard;
 import model.Opponent;

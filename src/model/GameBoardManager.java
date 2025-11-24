@@ -1,5 +1,9 @@
 package model;
 
+import model.equipment.weapons.Equipment;
+import model.equipment.weapons.EquipmentRandomizer;
+import model.equipment.weapons.Weapon;
+
 import java.util.List;
 
 public class GameBoardManager {
@@ -63,5 +67,14 @@ public class GameBoardManager {
     // method for the ui to easily get the opponents from manager
     public List<Opponent> getOpponents() {
         return gameBoard.getOpponents();
+    }
+
+    public void getRandomWeapon() {
+        Equipment randomEquipment = EquipmentRandomizer.getRandomWeapon();
+        if (randomEquipment instanceof Weapon) {
+
+        } else {
+            userCharacter.addRing();
+        }
     }
 }

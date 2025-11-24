@@ -1,4 +1,6 @@
-package model.equipment;
+package model.equipment.weapons;
+
+import model.equipment.rings.*;
 
 import java.util.List;
 import java.util.Random;

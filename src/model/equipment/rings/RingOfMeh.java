@@ -1,4 +1,4 @@
-package model.equipment;
+package model.equipment.rings;
 
 public class RingOfMeh implements Ring {
     @Override
