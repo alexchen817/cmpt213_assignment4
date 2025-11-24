@@ -68,8 +68,7 @@ public class GameBoardManager {
         return gameBoard.getOpponents();
     }
 
-    public void rewardPlayerWithEquipment() {
-        Equipment randomEquipment = EquipmentRandomizer.getRandomEquipment();
-        userCharacter.addEquipment(randomEquipment);
+    public Equipment getRandomEquipment() {
+       return EquipmentRandomizer.getRandomEquipment();
     }
 }

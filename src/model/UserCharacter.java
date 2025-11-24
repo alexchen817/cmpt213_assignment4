@@ -19,9 +19,9 @@ public class UserCharacter extends GameCharacter {
         rings = new ArrayList<>();
     }
 
-    public void addRing(Ring newRing) {
+    public void addRing(Ring ring) {
         if (rings.size() < 3) {
-            rings.add(newRing);
+            rings.add(ring);
         }
     }
 
@@ -31,5 +31,9 @@ public class UserCharacter extends GameCharacter {
         } else if (randomEquipment instanceof Ring r) {
             addRing(r);
         }
+    }
+
+    public void removeAllRings() {
+        rings.clear();
     }
 }
