@@ -25,7 +25,7 @@ public class TextUI {
             public void onGameEvent(GameEvent event) {
                 switch (event.getType()) {
                     case WEAPON_ACTIVATED:
-                        System.out.println(event.getSource() + " activated.");
+                        System.out.println("You are wielding " + event.getSource() + ".");
                         break;
                     case MATCH_ENDED:
                         break;
@@ -65,28 +65,39 @@ public class TextUI {
                 } else {
                     handleEquipment(reward);
                 }
-                resetBoard(true);
+                startNewRound();
+                // skip checks below
+                continue;
+            }
+            if (userIsDead()) {
+                System.out.println("You Lose! Making New Game...");
+                startNewRound();
+                continue;
             }
             // spacing
             System.out.println();
         }
     }
 
+    private boolean userIsDead() {
+        return manager.getUserCharacter().getHealth() <= 0;
+    }
+
     private void handleRingReward(Equipment reward) {
-        if (manager.checkRingInventoryFull(reward)) {
-            UserCharacter userCharacter = manager.getUserCharacter();
-            System.out.println("Ring Inventory Full! Please select a ring to replace:");
-            for (int i = 0; i < userCharacter.getRingsSize(); i++) {
-                System.out.println(i + ". " + userCharacter.getRingsList().get(i));
-            }
+        UserCharacter userCharacter = manager.getUserCharacter();
+        System.out.println("Ring Inventory Full! Please select a ring to replace:");
+        for (int i = 0; i < userCharacter.getRingsSize(); i++) {
+            System.out.println(i + ". " + userCharacter.getRingsList().get(i));
         }
     }
 
-    private void resetBoard(boolean playerWon) {
-        System.out.println();
-        System.out.println("New Game Started");
+    private void startNewRound() {
+        System.out.println("\nNew Game Started");
         System.out.println("================");
-        manager.endMatch(playerWon);
+        // finish the previous match first
+        manager.finishMatch(false);
+        // then create a fresh board
+        manager.createNewGameBoard();
     }
 
     private void handleEquipment(Equipment reward) {
@@ -144,36 +155,15 @@ public class TextUI {
     }
 
     private void clearBoard() {
-        manager.clearFill();
-    }
-
-    int calculateRingBonus(int baseDamage) {
-        UserCharacter userCharacter = manager.getUserCharacter();
-        double ringBonus = 0.0;
-        for (Ring r : userCharacter.getRingsList()) {
-            double bonus = r.checkBonus(baseDamage);
-            if (bonus > 0.0) {
-                System.out.println(r.getName() + " adds " + (int)(bonus * 100) + "% bonus damage.");
-                ringBonus += bonus;
-            }
-        }
-        baseDamage = (int)(baseDamage * (ringBonus + 1));
-        return baseDamage;
+        manager.resetFill(true);
     }
 
     private void damageOpponent() {
-        int idx = manager.getBoard().getPrimaryTargetIndex();
         int baseDamage = manager.getStrength();
         System.out.println("Fill Complete! Strength is " + baseDamage + ".");
-        UserCharacter userCharacter = manager.getUserCharacter();
-        Weapon weapon = userCharacter.getWeapon();
-
-        baseDamage = calculateRingBonus(baseDamage);
-
+        baseDamage = manager.calculateRingBonus(baseDamage);
         int[] dmgArr = manager.applyWeapon(baseDamage);
-
         attackOpponents(dmgArr);
-
     }
 
     private void attackOpponents(int[] dmgArr) {
@@ -351,25 +341,25 @@ public class TextUI {
 
 
     private void startNewGame() {
-        resetBoard(false);
+        startNewRound();
     }
 
     private void printStats() {
         Stats stats = manager.getStats();
         System.out.println("Equipment Activations:");
         for (Map.Entry<String, Integer> entry : stats.getEquipmentActivations().entrySet()) {
-            System.out.printf("%-20s %d%n", entry.getKey(), entry.getValue());
+            System.out.printf("%-20s %8d\n", entry.getKey(), entry.getValue());
         }
 
         System.out.println("\nMatches:");
-        System.out.printf("Won  %d\n", stats.getMatchesWon());
-        System.out.printf("Lost %d\n", stats.getMatchesLost());
+        System.out.printf("%-20s %8d\n", "Won", stats.getMatchesWon());
+        System.out.printf("%-20s %8d\n", "Lost", stats.getMatchesLost());
 
         System.out.println("\nTotal Damage:");
-        System.out.printf("Done     %d\n", stats.getTotalDamageDone());
-        System.out.printf("Received %d\n", stats.getTotalDamageReceived());
+        System.out.printf("%-20s %8d\n", "Done", stats.getTotalDamageDone());
+        System.out.printf("%-20s %8d\n", "Received", stats.getTotalDamageReceived());
 
-        System.out.printf("Fills Completed %d\n", stats.getFillsCompleted());
+        System.out.printf("%-20s %8d\n", "Fills Completed", stats.getFillsCompleted());
     }
 
     private void printGear() {
@@ -395,16 +385,26 @@ public class TextUI {
             // not a successful move
             // opponent attacks player character
             System.out.println("Invalid move: Sum " + sum + " does not match any available cell.");
-        } else {
-            // successful
-            // get a non-filled cell
-            OuterCell cell = board.getNonFilledMatchingCell(matchingCells);
-            // add matching cell to fill strength
-            manager.addToFill(cell);
-            // replace middle cell with number in the matching cell
-            board.replaceInnerCell(cell);
-            //  replace matching cell with another random number
-            board.replaceMatchingCell(cell);
+            int damageReceived = manager.opponentAttackUser();
+            if (damageReceived > 0) {
+                System.out.println("One opponent hits user for " + damageReceived + "!");
+            }
+            // return to avoid double attack
+            return;
+        }
+        // successful
+        // get a non-filled cell
+        OuterCell cell = board.getNonFilledMatchingCell(matchingCells);
+        // add matching cell to fill strength
+        manager.addToFill(cell);
+        // replace middle cell with number in the matching cell
+        board.replaceInnerCell(cell);
+        //  replace matching cell with another random number
+        board.replaceMatchingCell(cell);
+        boolean opponentAttacked = manager.handleOpponentTurn();
+        if (opponentAttacked) {
+            System.out.println("One Opponent Randomly hits user for "
+                                + manager.getBoard().getDAMAGE() + ".");
         }
     }
 
