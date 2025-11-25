@@ -34,15 +34,18 @@ public class GameBoardManager {
         return 3 + random;
     }
 
-    public void handleOpponentTurn() {
+    public boolean handleOpponentTurn() {
         turnCounter++;
         // only attack based on turn counter
         if (turnCounter >= nextOpponentAttack) {
             opponentAttackUser();
             turnCounter = 0;
             nextOpponentAttack = getRandomAttackInterval();
+            return true;
         }
+        return false;
     }
+
     public void addObserver(GameObserver observer) {
         observers.add(observer);
     }
@@ -252,5 +255,7 @@ public class GameBoardManager {
 
     public void createNewGameBoard() {
         this.gameBoard = new GameBoard();
+        this.turnCounter = 0;
+        this.nextOpponentAttack = getRandomAttackInterval();
     }
 }

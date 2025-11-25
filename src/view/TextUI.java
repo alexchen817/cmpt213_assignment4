@@ -375,23 +375,26 @@ public class TextUI {
             // opponent attacks player character
             System.out.println("Incorrect sum! Player takes damage");
             int damageReceived = manager.opponentAttackUser();
-            if (damageReceived != 0) {
+            if (damageReceived > 0) {
                 System.out.println("One opponent hits user for " + damageReceived + "!");
             }
             // return to avoid double attack
             return;
-        } else {
-            // successful
-            // get a non-filled cell
-            OuterCell cell = board.getNonFilledMatchingCell(matchingCells);
-            // add matching cell to fill strength
-            manager.addToFill(cell);
-            // replace middle cell with number in the matching cell
-            board.replaceInnerCell(cell);
-            //  replace matching cell with another random number
-            board.replaceMatchingCell(cell);
         }
-        manager.handleOpponentTurn();
+        // successful
+        // get a non-filled cell
+        OuterCell cell = board.getNonFilledMatchingCell(matchingCells);
+        // add matching cell to fill strength
+        manager.addToFill(cell);
+        // replace middle cell with number in the matching cell
+        board.replaceInnerCell(cell);
+        //  replace matching cell with another random number
+        board.replaceMatchingCell(cell);
+        boolean opponentAttacked = manager.handleOpponentTurn();
+        if (opponentAttacked) {
+            System.out.println("One Opponent Randomly hits user for "
+                                + manager.getBoard().getDAMAGE() + ".");
+        }
     }
 
     private String getInput() {
