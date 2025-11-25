@@ -348,18 +348,18 @@ public class TextUI {
         Stats stats = manager.getStats();
         System.out.println("Equipment Activations:");
         for (Map.Entry<String, Integer> entry : stats.getEquipmentActivations().entrySet()) {
-            System.out.printf("%-20s %d%n", entry.getKey(), entry.getValue());
+            System.out.printf("%-20s %8d\n", entry.getKey(), entry.getValue());
         }
 
         System.out.println("\nMatches:");
-        System.out.printf("Won  %d\n", stats.getMatchesWon());
-        System.out.printf("Lost %d\n", stats.getMatchesLost());
+        System.out.printf("%-20s %8d\n", "Won", stats.getMatchesWon());
+        System.out.printf("%-20s %8d\n", "Lost", stats.getMatchesLost());
 
         System.out.println("\nTotal Damage:");
-        System.out.printf("Done     %d\n", stats.getTotalDamageDone());
-        System.out.printf("Received %d\n", stats.getTotalDamageReceived());
+        System.out.printf("%-20s %8d\n", "Done", stats.getTotalDamageDone());
+        System.out.printf("%-20s %8d\n", "Received", stats.getTotalDamageReceived());
 
-        System.out.printf("Fills Completed %d\n", stats.getFillsCompleted());
+        System.out.printf("%-20s %8d\n", "Fills Completed", stats.getFillsCompleted());
     }
 
     private void printGear() {
