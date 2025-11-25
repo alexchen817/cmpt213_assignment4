@@ -39,10 +39,21 @@ public class TextUI {
                     handleEquipment(reward);
                 }
                 startNewRound();
+                // skip checks below
+                continue;
+            }
+            if (userIsDead()) {
+                System.out.println("You Lose! Making New Game...");
+                startNewRound();
+                continue;
             }
             // spacing
             System.out.println();
         }
+    }
+
+    private boolean userIsDead() {
+        return manager.getUserCharacter().getHealth() <= 0;
     }
 
     private void handleRingReward(Equipment reward) {
