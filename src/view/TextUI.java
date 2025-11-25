@@ -38,7 +38,7 @@ public class TextUI {
                 } else {
                     handleEquipment(reward);
                 }
-                resetBoard(true);
+                startNewRound();
             }
             // spacing
             System.out.println();
@@ -46,20 +46,20 @@ public class TextUI {
     }
 
     private void handleRingReward(Equipment reward) {
-        if (manager.checkRingInventoryFull(reward)) {
-            UserCharacter userCharacter = manager.getUserCharacter();
-            System.out.println("Ring Inventory Full! Please select a ring to replace:");
-            for (int i = 0; i < userCharacter.getRingsSize(); i++) {
-                System.out.println(i + ". " + userCharacter.getRingsList().get(i));
-            }
+        UserCharacter userCharacter = manager.getUserCharacter();
+        System.out.println("Ring Inventory Full! Please select a ring to replace:");
+        for (int i = 0; i < userCharacter.getRingsSize(); i++) {
+            System.out.println(i + ". " + userCharacter.getRingsList().get(i));
         }
     }
 
-    private void resetBoard(boolean playerWon) {
-        System.out.println();
-        System.out.println("New Game Started");
+    private void startNewRound() {
+        System.out.println("\nNew Game Started");
         System.out.println("================");
-        manager.endMatch(playerWon);
+        // finish the previous match first
+        manager.finishMatch(false);
+        // then create a fresh board
+        manager.createNewGameBoard();
     }
 
     private void handleEquipment(Equipment reward) {
@@ -117,7 +117,7 @@ public class TextUI {
     }
 
     private void clearBoard() {
-        manager.clearFill();
+        manager.resetFill(true);
     }
 
     int calculateRingBonus(int baseDamage) {
@@ -145,15 +145,13 @@ public class TextUI {
 
         int[] dmgArr = new int[]{0, 0, 0};
         if (!(weapon instanceof NullWeapon)) {
-            System.out.println(weapon.getName() + " activated.");
-            dmgArr = weapon.apply(baseDamage, manager.getBoard());
+            dmgArr = manager.applyWeapon(baseDamage);
         } else {
             // no weapon is equipped
             dmgArr[idx] = baseDamage;
         }
 
         attackOpponents(dmgArr);
-
     }
 
     private void attackOpponents(int[] dmgArr) {
@@ -332,7 +330,7 @@ public class TextUI {
 
 
     private void startNewGame() {
-        resetBoard(false);
+        startNewRound();
     }
 
     private void printStats() {
@@ -375,6 +373,13 @@ public class TextUI {
         if (matchingCells.isEmpty()) {
             // not a successful move
             // opponent attacks player character
+            System.out.println("Incorrect sum! Player takes damage");
+            int damageReceived = manager.opponentAttackUser();
+            if (damageReceived != 0) {
+                System.out.println("One opponent hits user for " + damageReceived + "!");
+            }
+            // return to avoid double attack
+            return;
         } else {
             // successful
             // get a non-filled cell
@@ -386,6 +391,7 @@ public class TextUI {
             //  replace matching cell with another random number
             board.replaceMatchingCell(cell);
         }
+        manager.handleOpponentTurn();
     }
 
     private String getInput() {

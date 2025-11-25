@@ -6,6 +6,7 @@ import model.equipment.EquipmentHelper;
 import model.equipment.weapons.Weapon;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 public class GameBoardManager {
 
@@ -13,19 +14,35 @@ public class GameBoardManager {
     private int strength;
     private UserCharacter userCharacter;
     private List<GameObserver> observers;
-    private final int USER_HEALTH = 1000;
     private Stats stats;
+    private final int USER_STARTING_HEALTH = 1000;
+    private int turnCounter = 0;
+    private int nextOpponentAttack = 0;
 
     public GameBoardManager() {
         gameBoard = new GameBoard();
         this.strength = 0;
-        int userHealth = 1000;
-        userCharacter = new UserCharacter(userHealth);
+        userCharacter = new UserCharacter(USER_STARTING_HEALTH);
         this.observers = new ArrayList<>();
         stats = new Stats();
         addObserver(stats);
+        nextOpponentAttack = getRandomAttackInterval();
     }
 
+    private int getRandomAttackInterval() {
+        int random = new Random().nextInt(6);
+        return 3 + random;
+    }
+
+    public void handleOpponentTurn() {
+        turnCounter++;
+        // only attack based on turn counter
+        if (turnCounter >= nextOpponentAttack) {
+            opponentAttackUser();
+            turnCounter = 0;
+            nextOpponentAttack = getRandomAttackInterval();
+        }
+    }
     public void addObserver(GameObserver observer) {
         observers.add(observer);
     }
@@ -64,7 +81,6 @@ public class GameBoardManager {
         for (GameObserver observer : observers) {
             observer.onFillCompleted();
         }
-        userCharacter.setHealth(USER_HEALTH);
     }
 
     public GameBoard getBoard() {
@@ -94,13 +110,15 @@ public class GameBoardManager {
         return this.userCharacter;
     }
 
-    public void clearFill() {
+    public void resetFill(boolean notifyObservers) {
         for (OuterCell cell : getBoard().getOuterCellList()) {
             cell.resetFilled();
         }
         this.strength = 0;
         gameBoard.resetFillStats();
-        notifyFillCompleted();
+        if (notifyObservers) {
+            notifyFillCompleted();
+        }
     }
 
     public void damageOpponent(int idx, int strength) {
@@ -111,7 +129,7 @@ public class GameBoardManager {
 
     private void decrementHealth(Opponent opponent, int strength) {
         opponent.decrementHealth(strength);
-        notifyDamageDealt(this.strength);
+        notifyDamageDealt(strength);
     }
 
     //ui get opponents from manager with this
@@ -163,28 +181,29 @@ public class GameBoardManager {
     }
 
     public void resetPlayerHealth() {
-        userCharacter.setHealth(USER_HEALTH);
+        userCharacter.setHealth(USER_STARTING_HEALTH);
     }
 
     public boolean checkRingInventoryFull(Equipment reward) {
-        boolean ringInvetoryIsFull = false;
+        boolean ringInventoryIsFull = false;
         if (reward instanceof Ring) {
             int ringListSize = getUserCharacter().getRingsSize();
             if (ringListSize == 3) {
-                ringInvetoryIsFull = true;
+                ringInventoryIsFull = true;
             }
         }
-        return ringInvetoryIsFull;
+        return ringInventoryIsFull;
     }
 
     public Stats getStats() {
         return this.stats;
     }
 
-    public void endMatch(boolean playerWon) {
+    public void finishMatch(boolean playerWon) {
         notifyMatchEnded(playerWon);
         resetPlayerHealth();
         resetOpponentsHealth();
+        resetFill(false);
     }
 
     public void EquipWeaponCheat(int weaponNum) {
@@ -222,5 +241,16 @@ public class GameBoardManager {
 
     public boolean isOpponentDead(int i) {
         return gameBoard.getOpponents().get(i).getHealth() <= 0;
+    }
+
+    public int opponentAttackUser() {
+        if (allOpponentsDead()) return 0;
+        userCharacter.decrementHealth(gameBoard.getDAMAGE());
+        notifyDamageReceived(gameBoard.getDAMAGE());
+        return gameBoard.getDAMAGE();
+    }
+
+    public void createNewGameBoard() {
+        this.gameBoard = new GameBoard();
     }
 }
