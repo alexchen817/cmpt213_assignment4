@@ -16,6 +16,33 @@ public class TextUI {
     public TextUI(GameBoardManager manager) {
         this.manager = manager;
         UIhelper = new TextUIHelper();
+        registerObserver();
+    }
+
+    private void registerObserver() {
+        manager.addObserver(new GameObserver() {
+            @Override
+            public void onGameEvent(GameEvent event) {
+                switch (event.getType()) {
+                    case WEAPON_ACTIVATED:
+                        System.out.println(event.getSource() + " activated.");
+                        break;
+                    case MATCH_ENDED:
+                        break;
+                    case DAMAGE_DEALT:
+                        String target = event.getSource();
+                        int dmg = event.getValue();
+                        String pos = "Unknown";
+                        if (target.equals("Opponent 0")) pos = "Left";
+                        else if (target.equals("Opponent 1")) pos = "Middle";
+                        else if (target.equals("Opponent 2")) pos = "Right";
+                        System.out.println("Hits " + pos + " Opponent for " + dmg);
+                        break;
+                    case FILL_COMPLETED:
+                        break;
+                }
+            }
+        });
     }
 
     public void startGame() {
@@ -145,7 +172,6 @@ public class TextUI {
 
         int[] dmgArr = new int[]{0, 0, 0};
         if (!(weapon instanceof NullWeapon)) {
-            System.out.println(weapon.getName() + " activated.");
             dmgArr = weapon.apply(baseDamage, manager.getBoard());
         } else {
             // no weapon is equipped
@@ -165,7 +191,6 @@ public class TextUI {
             if (manager.isOpponentDead(i)) {
                 System.out.println("Missed " + pos + " Opponent.");
             } else {
-                System.out.println("Hits " + pos + " Opponent for " + dmg);
                 manager.damageOpponent(i, dmg);
             }
             if (manager.isOpponentDead(i)) {
