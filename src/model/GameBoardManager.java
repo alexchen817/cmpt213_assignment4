@@ -30,6 +30,22 @@ public class GameBoardManager {
         nextOpponentAttack = getRandomAttackInterval();
     }
 
+    public int calculateRingBonus(int baseDamage) {
+        UserCharacter userCharacter = getUserCharacter();
+        double ringBonus = 0.0;
+        for (Ring r : userCharacter.getRingsList()) {
+
+            double bonus = r.checkBonus(baseDamage);
+            if (bonus > 0.0) {
+                notifyRingActivated(r);
+                System.out.println(r.getName() + " adds " + (int)(bonus * 100) + "% bonus damage.");
+                ringBonus += bonus;
+            }
+        }
+        baseDamage = (int)(baseDamage * (ringBonus + 1));
+        return baseDamage;
+    }
+
     private int getRandomAttackInterval() {
         int random = new Random().nextInt(6);
         return 3 + random;
