@@ -1,8 +1,5 @@
 package model;
 
-import model.equipment.rings.Ring;
-import model.equipment.weapons.Weapon;
-
 import java.util.HashMap;
 import java.util.Map;
 
@@ -24,42 +21,36 @@ public class Stats implements GameObserver {
     }
 
     @Override
-    public void onWeaponActivated(Weapon weapon) {
-        String name = weapon.getName();
-        equipmentActivations.put(name, equipmentActivations.getOrDefault(name, 0) + 1);
-    }
-
-    @Override
-    public void onRingActivated(Ring ring) {
-        String name = ring.getName();
-        equipmentActivations.put(name, equipmentActivations.getOrDefault(name, 0) + 1);
-    }
-
-    @Override
-    public void onMatchEnded(boolean playerWon) {
-        if (playerWon) {
-            matchesWon++;
-        } else {
-            matchesLost++;
+    public void onGameEvent(GameEvent event) {
+        switch (event.getType()) {
+            case WEAPON_ACTIVATED:
+                String weaponName = event.getSource();
+                equipmentActivations.put(weaponName, equipmentActivations.getOrDefault(weaponName, 0) + 1);
+                break;
+            case RING_ACTIVATED:
+                String ringName = event.getSource();
+                equipmentActivations.put(ringName, equipmentActivations.getOrDefault(ringName, 0) + 1);
+                break;
+            case MATCH_ENDED:
+                boolean playerWon = (boolean) event.getData();
+                if (playerWon) {
+                    matchesWon++;
+                } else {
+                    matchesLost++;
+                }
+                break;
+            case DAMAGE_DEALT:
+                totalDamageDone += event.getValue();
+                break;
+            case DAMAGE_RECEIVED:
+                totalDamageReceived += event.getValue();
+                break;
+            case FILL_COMPLETED:
+                fillsCompleted++;
+                break;
         }
     }
 
-    @Override
-    public void onDamageDealt(int amount) {
-        totalDamageDone += amount;
-    }
-
-    @Override
-    public void onDamageReceived(int amount) {
-        totalDamageReceived += amount;
-    }
-
-    @Override
-    public void onFillCompleted() {
-        fillsCompleted++;
-    }
-
-    //getters
     public Map<String, Integer> getEquipmentActivations() {
         return equipmentActivations;
     }
