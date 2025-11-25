@@ -170,13 +170,7 @@ public class TextUI {
 
         baseDamage = calculateRingBonus(baseDamage);
 
-        int[] dmgArr = new int[]{0, 0, 0};
-        if (!(weapon instanceof NullWeapon)) {
-            dmgArr = weapon.apply(baseDamage, manager.getBoard());
-        } else {
-            // no weapon is equipped
-            dmgArr[idx] = baseDamage;
-        }
+        int[] dmgArr = manager.applyWeapon(baseDamage);
 
         attackOpponents(dmgArr);
 
@@ -400,6 +394,7 @@ public class TextUI {
         if (matchingCells.isEmpty()) {
             // not a successful move
             // opponent attacks player character
+            System.out.println("Invalid move: Sum " + sum + " does not match any available cell.");
         } else {
             // successful
             // get a non-filled cell
