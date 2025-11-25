@@ -2,8 +2,9 @@ package model;
 
 import model.equipment.rings.Ring;
 import model.equipment.Equipment;
-import model.equipment.EquipmentHelper;
 import model.equipment.weapons.Weapon;
+import model.equipment.EquipmentHelper;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -50,40 +51,34 @@ public class GameBoardManager {
         observers.add(observer);
     }
 
-    private void notifyWeaponActivated(Weapon weapon) {
+    private void notifyObservers(GameEvent event) {
         for (GameObserver observer : observers) {
-            observer.onWeaponActivated(weapon);
+            observer.onGameEvent(event);
         }
+    }
+
+    private void notifyWeaponActivated(Weapon weapon) {
+        notifyObservers(new GameEvent(EventType.WEAPON_ACTIVATED, weapon.getName(), null, 0));
     }
 
     private void notifyRingActivated(Ring ring) {
-        for (GameObserver observer : observers) {
-            observer.onRingActivated(ring);
-        }
+        notifyObservers(new GameEvent(EventType.RING_ACTIVATED, ring.getName(), null, 0));
     }
 
     private void notifyMatchEnded(boolean playerWon) {
-        for (GameObserver observer : observers) {
-            observer.onMatchEnded(playerWon);
-        }
+        notifyObservers(new GameEvent(EventType.MATCH_ENDED, "Game", playerWon, 0));
     }
 
-    private void notifyDamageDealt(int amount) {
-        for (GameObserver observer : observers) {
-            observer.onDamageDealt(amount);
-        }
+    private void notifyDamageDealt(String target, int amount) {
+        notifyObservers(new GameEvent(EventType.DAMAGE_DEALT, target, null, amount));
     }
 
     private void notifyDamageReceived(int amount) {
-        for (GameObserver observer : observers) {
-            observer.onDamageReceived(amount);
-        }
+        notifyObservers(new GameEvent(EventType.DAMAGE_RECEIVED, "Opponent", null, amount));
     }
 
     private void notifyFillCompleted() {
-        for (GameObserver observer : observers) {
-            observer.onFillCompleted();
-        }
+        notifyObservers(new GameEvent(EventType.FILL_COMPLETED, "Board", null, 0));
     }
 
     public GameBoard getBoard() {
@@ -127,12 +122,12 @@ public class GameBoardManager {
     public void damageOpponent(int idx, int strength) {
         // check which index to damage an opponent.
         List<Opponent> opponents = gameBoard.getOpponents();
-        decrementHealth(opponents.get(idx), strength);
+        decrementHealth(opponents.get(idx), strength, idx);
     }
 
-    private void decrementHealth(Opponent opponent, int strength) {
+    private void decrementHealth(Opponent opponent, int strength, int idx) {
         opponent.decrementHealth(strength);
-        notifyDamageDealt(strength);
+        notifyDamageDealt("Opponent " + idx, strength);
     }
 
     //ui get opponents from manager with this
@@ -155,7 +150,6 @@ public class GameBoardManager {
         for (int d : dmg) {
             totalDmg += d;
         }
-        notifyDamageDealt(totalDmg);
 
         return dmg;
     }

@@ -16,6 +16,33 @@ public class TextUI {
     public TextUI(GameBoardManager manager) {
         this.manager = manager;
         UIhelper = new TextUIHelper();
+        registerObserver();
+    }
+
+    private void registerObserver() {
+        manager.addObserver(new GameObserver() {
+            @Override
+            public void onGameEvent(GameEvent event) {
+                switch (event.getType()) {
+                    case WEAPON_ACTIVATED:
+                        System.out.println(event.getSource() + " activated.");
+                        break;
+                    case MATCH_ENDED:
+                        break;
+                    case DAMAGE_DEALT:
+                        String target = event.getSource();
+                        int dmg = event.getValue();
+                        String pos = "Unknown";
+                        if (target.equals("Opponent 0")) pos = "Left";
+                        else if (target.equals("Opponent 1")) pos = "Middle";
+                        else if (target.equals("Opponent 2")) pos = "Right";
+                        System.out.println("Hits " + pos + " Opponent for " + dmg);
+                        break;
+                    case FILL_COMPLETED:
+                        break;
+                }
+            }
+        });
     }
 
     public void startGame() {
@@ -154,13 +181,7 @@ public class TextUI {
 
         baseDamage = calculateRingBonus(baseDamage);
 
-        int[] dmgArr = new int[]{0, 0, 0};
-        if (!(weapon instanceof NullWeapon)) {
-            dmgArr = manager.applyWeapon(baseDamage);
-        } else {
-            // no weapon is equipped
-            dmgArr[idx] = baseDamage;
-        }
+        int[] dmgArr = manager.applyWeapon(baseDamage);
 
         attackOpponents(dmgArr);
     }
@@ -384,7 +405,7 @@ public class TextUI {
         if (matchingCells.isEmpty()) {
             // not a successful move
             // opponent attacks player character
-            System.out.println("Incorrect sum! Player takes damage");
+            System.out.println("Invalid move: Sum " + sum + " does not match any available cell.");
             int damageReceived = manager.opponentAttackUser();
             if (damageReceived > 0) {
                 System.out.println("One opponent hits user for " + damageReceived + "!");
