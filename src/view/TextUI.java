@@ -25,7 +25,7 @@ public class TextUI {
             public void onGameEvent(GameEvent event) {
                 switch (event.getType()) {
                     case WEAPON_ACTIVATED:
-                        System.out.println(event.getSource() + " activated.");
+                        System.out.println("You are wielding " + event.getSource() + ".");
                         break;
                     case MATCH_ENDED:
                         break;
@@ -158,31 +158,11 @@ public class TextUI {
         manager.resetFill(true);
     }
 
-    int calculateRingBonus(int baseDamage) {
-        UserCharacter userCharacter = manager.getUserCharacter();
-        double ringBonus = 0.0;
-        for (Ring r : userCharacter.getRingsList()) {
-            double bonus = r.checkBonus(baseDamage);
-            if (bonus > 0.0) {
-                System.out.println(r.getName() + " adds " + (int)(bonus * 100) + "% bonus damage.");
-                ringBonus += bonus;
-            }
-        }
-        baseDamage = (int)(baseDamage * (ringBonus + 1));
-        return baseDamage;
-    }
-
     private void damageOpponent() {
-        int idx = manager.getBoard().getPrimaryTargetIndex();
         int baseDamage = manager.getStrength();
         System.out.println("Fill Complete! Strength is " + baseDamage + ".");
-        UserCharacter userCharacter = manager.getUserCharacter();
-        Weapon weapon = userCharacter.getWeapon();
-
-        baseDamage = calculateRingBonus(baseDamage);
-
+        baseDamage = manager.calculateRingBonus(baseDamage);
         int[] dmgArr = manager.applyWeapon(baseDamage);
-
         attackOpponents(dmgArr);
     }
 
@@ -195,7 +175,6 @@ public class TextUI {
             if (manager.isOpponentDead(i)) {
                 System.out.println("Missed " + pos + " Opponent.");
             } else {
-                System.out.println("Hits " + pos + " Opponent for " + dmg);
                 manager.damageOpponent(i, dmg);
             }
             if (manager.isOpponentDead(i)) {
